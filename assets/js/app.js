@@ -589,6 +589,39 @@
     if (window.lastLineData && $("view-line").classList.contains("active")) drawLine();
   });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    let swRegistration = null;
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    let isRefreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) { hadController = true; return; }
+      if (isRefreshing) return;
+      isRefreshing = true;
+      window.location.reload();
+    });
+    function showUpdateNotice() {
+      if (navigator.serviceWorker.controller) $("updateBanner").classList.remove("hidden");
+    }
+    window.addEventListener("load", async () => {
+      try {
+        swRegistration = await navigator.serviceWorker.register("./sw.js");
+        if (swRegistration.waiting && navigator.serviceWorker.controller) showUpdateNotice();
+        swRegistration.addEventListener("updatefound", () => {
+          const installing = swRegistration.installing;
+          if (!installing) return;
+          installing.addEventListener("statechange", () => {
+            if (installing.state === "installed" && navigator.serviceWorker.controller) showUpdateNotice();
+          });
+        });
+      } catch (error) {
+        console.info("Mathora offline support could not start.", error);
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (swRegistration) swRegistration.update().catch(() => {});
+    });
+    $("applyUpdate").addEventListener("click", () => {
+      if (swRegistration && swRegistration.waiting) swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+      else window.location.reload();
+    });
   }
 })();
