@@ -1,14 +1,14 @@
-const CACHE_NAME = "mathora-shell-v2";
+const CACHE_NAME = "mathora-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./assets/css/style.css",
-  "./assets/js/app.js",
+  "./assets/css/style.css?v=1",
+  "./assets/js/app.js?v=1",
   "./manifest.webmanifest",
   "./assets/icon.svg"
 ];
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("mathora-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
@@ -26,4 +26,7 @@ self.addEventListener("fetch", (event) => {
     }).catch(() => cached || (request.mode === "navigate" ? caches.match("./index.html") : Response.error()));
     return cached || network;
   }));
+});
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
