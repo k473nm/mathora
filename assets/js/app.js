@@ -325,7 +325,7 @@
   function drawVectors() {
     const ax = number("ax"), ay = number("ay"), bx = number("bx"), by = number("by");
     if (![ax, ay, bx, by].every(Number.isFinite)) return;
-    const rx = ax + bx, ry = ay + by, mag = Math.hypot(rx, ry), angle = (Math.atan2(ry, rx) * 180 / Math.PI + 360) % 360;
+    const rx = ax + bx, ry = ay + by, mag = Math.hypot(rx, ry), angle = mag < 1e-12 ? NaN : (Math.atan2(ry, rx) * 180 / Math.PI + 360) % 360;
     $("vectorResults").innerHTML = "<div><span>A + B</span><strong>(" + fmt(rx) + ", " + fmt(ry) + ")</strong></div><div><span>اندازه برآیند</span><strong>" + fmt(mag) + "</strong></div><div><span>زاویه با محور x</span><strong>" + fmt(angle, 2) + "°</strong></div>";
     const { ctx, width, height } = setupCanvas($("vectorCanvas"));
     const max = Math.max(5, Math.abs(ax), Math.abs(ay), Math.abs(bx), Math.abs(by), Math.abs(rx), Math.abs(ry)) * 1.25;
