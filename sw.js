@@ -1,4 +1,4 @@
-const CACHE_NAME = "mathora-shell-v1";
+const CACHE_NAME = "mathora-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
       }
       return response;
-    });
+    }).catch(() => cached || (request.mode === "navigate" ? caches.match("./index.html") : Response.error()));
     return cached || network;
-  }).catch(() => caches.match("./index.html")));
+  }));
 });
