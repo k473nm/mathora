@@ -193,7 +193,7 @@
   }
   $("checkPrime").addEventListener("click", () => {
     const n = Number($("primeInput").value);
-    if (!Number.isSafeInteger(n) || n < 0) return showResult("primeResult", "یک عدد صحیح نامنفی وارد کن.", "result-error");
+    if (!Number.isSafeInteger(n) || n < 0 || n > 1000000000000) return showResult("primeResult", "یک عدد صحیح بین ۰ تا ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.", "result-error");
     if (n < 2) return showResult("primeResult", "<div class='result-warning'>عدد " + n + " اول نیست.</div><div class='result-sub'>اعداد اول از ۲ شروع می‌شوند؛ ۱ نه اول است و نه مرکب.</div>");
     if (isPrime(n)) showResult("primeResult", "<div class='result-main'>" + n + " عددی اول است ✓</div><div class='result-sub'>تنها مقسوم‌علیه‌های مثبت آن ۱ و " + n + " هستند.</div>", "result-success");
     else {
@@ -204,7 +204,7 @@
   });
   $("factorize").addEventListener("click", () => {
     const n = Number($("factorInput").value);
-    if (!Number.isSafeInteger(n) || n < 1) return showResult("factorResult", "یک عدد صحیح مثبت وارد کن.", "result-error");
+    if (!Number.isSafeInteger(n) || n < 1 || n > 1000000000000) return showResult("factorResult", "یک عدد صحیح مثبت تا ۱٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰ وارد کن.", "result-error");
     if (n === 1) return showResult("factorResult", "<div class='result-main'>۱</div><div class='result-sub'>عدد ۱ هیچ عامل اولی ندارد.</div>");
     const factors = factorize(n);
     const formula = factors.map((f) => f.prime + (f.exponent > 1 ? "<sup>" + f.exponent + "</sup>" : "")).join(" × ");
