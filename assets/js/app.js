@@ -216,15 +216,32 @@
   });
 
   // Scientific calculator and number theory utilities
+  function updateScientificPreview() {
+    const input = $("scientificInput");
+    const output = $("scientificResult");
+    const expression = input.value.trim();
+    output.classList.remove("result-error");
+
+    if (!expression) {
+      output.textContent = "پاسخ محاسبه اینجا نمایش داده می‌شود.";
+      return;
+    }
+
+    try {
+      const value = compileExpression(expression, scientificFunctions)(0);
+      output.textContent = Number.isFinite(value)
+        ? "≈ " + fmt(value, 10)
+        : "نتیجه حقیقی و متناهی نیست.";
+    } catch {
+      output.textContent = "در حال تکمیل عبارت…";
+    }
+  }
+
   function calculateScientific() {
     try {
       const expression = $("scientificInput").value.trim();
       const value = compileExpression(expression, scientificFunctions)(0);
-
-      if (!Number.isFinite(value)) {
-        throw new Error("نتیجه حقیقی و متناهی نیست.");
-      }
-
+      if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
       $("scientificResult").textContent = "= " + fmt(value, 10);
       $("scientificResult").classList.remove("result-error");
     } catch (error) {
@@ -232,19 +249,57 @@
       $("scientificResult").classList.add("result-error");
     }
   }
+
+  const scientificInput = $("scientificInput");
   $("calculatorEvaluate").addEventListener("click", calculateScientific);
-  $("scientificInput").addEventListener("keydown", (event) => { if (event.key === "Enter") calculateScientific(); });
-  $("calculatorClear").addEventListener("click", () => { $("scientificInput").value = ""; $("scientificResult").textContent = "عبارت پاک شد."; });
+  scientificInput.addEventListener("input", updateScientificPreview);
+  scientificInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      calculateScientific();
+    }
+    if (event.key === "Escape") {
+      scientificInput.value = "";
+      updateScientificPreview();
+    }
+  });
+  $("calculatorClear").addEventListener("click", () => {
+    scientificInput.value = "";
+    scientificInput.focus();
+    updateScientificPreview();
+  });
   $("calculatorKeys").addEventListener("click", (event) => {
-    const button = event.target.closest("button"); if (!button) return;
-    const input = $("scientificInput"), start = input.selectionStart, end = input.selectionEnd;
+    const button = event.target.closest("button");
+    if (!button) return;
+    const input = scientificInput;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+
     if (button.dataset.action === "backspace") {
       const from = start === end ? Math.max(0, start - 1) : start;
       input.setRangeText("", from, end, "end");
+    } else if (button.dataset.action === "sign") {
+      const selected = input.value.slice(start, end);
+      if (selected) {
+        input.setRangeText("(-1)*(" + selected + ")", start, end, "end");
+      } else {
+        const beforeCursor = input.value.slice(0, start);
+        const match = beforeCursor.match(/(?:^|[+*/^(,\\-])(-?(?:\\d+\\.?\\d*|\\.\\d+))$/);
+        if (match) {
+          const token = match[1];
+          const tokenStart = start - token.length;
+          const replacement = token.startsWith("-") ? token.slice(1) : "-" + token;
+          input.setRangeText(replacement, tokenStart, start, "end");
+        } else {
+          input.setRangeText("-", start, end, "end");
+        }
+      }
     } else if (button.dataset.key) {
       input.setRangeText(button.dataset.key, start, end, "end");
     }
+
     input.focus();
+    updateScientificPreview();
   });
   function gcd(a,b) { while (b) [a,b] = [b,a%b]; return a; }
   $("calculateGcdLcm").addEventListener("click", () => {
@@ -685,26 +740,51 @@
   });
 
 
-  document.querySelectorAll("[data-tiling-preset]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const kind = button.dataset.tilingPreset;
-      const rows = document.querySelectorAll(".tile-row");
-      const config = kind === "square" ? ["square",2,2] : kind === "triangle" ? ["triangle",3,3] : ["hexagon",1,2];
-      rows[0].querySelector(".tile-shape").value = config[0];
-      rows[1].querySelector(".tile-shape").value = config[0];
-      rows[0].querySelector(".tile-count").value = config[1];
-      rows[1].querySelector(".tile-count").value = config[2];
-      rows.forEach((row) => updateTileRow(row, true));
-      validateTiles(false);
-      generateTiling();
+  function renderPresetTiling(kind) {
+    const presets = {
+      square: {
+        title: "شبکه منظم مربع‌ها", width: 120, height: 120,
+        pattern: "<rect x='3' y='3' width='114' height='114' rx='5' fill='#142b48' stroke='#55e5f2' stroke-width='3'/><path d='M60 3V117 M3 60H117' stroke='#9c8cff' stroke-width='2' opacity='.9'/>"
+      },
+      triangle: {
+        title: "کاشی‌کاری مثلثی", width: 120, height: 103.923,
+        pattern: "<path d='M0 103.923L60 0L120 103.923Z' fill='#173b55' stroke='#55e5f2' stroke-width='2.5'/><path d='M0 0H120L60 103.923Z' fill='#30264f' stroke='#b59aff' stroke-width='2.5'/>"
+      },
+      hexagon: {
+        title: "شبکه لانه‌زنبوری شش‌ضلعی", width: 155.885, height: 135,
+        pattern: "<path d='M38.971 -11.25L77.942 11.25V56.25L38.971 78.75L0 56.25V11.25Z M116.913 -11.25L155.884 11.25V56.25L116.913 78.75L77.942 56.25V11.25Z M0 56.25L38.971 78.75V123.75L0 146.25L-38.971 123.75V78.75Z M77.942 56.25L116.913 78.75V123.75L77.942 146.25L38.971 123.75V78.75Z' fill='#173b55' stroke='#55e5f2' stroke-width='2.5'/>"
+      }
+    };
+    const preset = presets[kind];
+    if (!preset) return;
+
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' role='img' aria-label='" + preset.title + "'>" +
+      "<defs><radialGradient id='mosaicGlow'><stop offset='0' stop-color='#315d85' stop-opacity='.35'/><stop offset='1' stop-color='#0b1020' stop-opacity='0'/></radialGradient>" +
+      "<pattern id='tilePattern' width='" + preset.width + "' height='" + preset.height + "' patternUnits='userSpaceOnUse'>" + preset.pattern + "</pattern></defs>" +
+      "<rect width='600' height='600' fill='#0b1425'/><rect width='600' height='600' fill='url(#mosaicGlow)'/>" +
+      "<rect width='600' height='600' fill='url(#tilePattern)'/></svg>";
+
+    $("mosaicStage").innerHTML = svg;
+    $("mosaicCaption").textContent = preset.title + " · الگو در دو جهت تکرار می‌شود و سطح را بدون فاصله می‌پوشاند.";
+    $("tilingValidation").textContent = "این یک الگوی تکرارشونده است؛ قطعات با لبه‌های مشترک کنار هم قرار گرفته‌اند.";
+    $("tilingValidation").classList.remove("bad");
+    $("tilingValidation").classList.add("good");
+    document.querySelectorAll("[data-tiling-preset]").forEach((button) => {
+      const active = button.dataset.tilingPreset === kind;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
     });
+  }
+
+  document.querySelectorAll("[data-tiling-preset]").forEach((button) => {
+    button.addEventListener("click", () => renderPresetTiling(button.dataset.tilingPreset));
   });
 
   // Initial values, initial results and responsive redraws
   const extraRow = document.querySelectorAll(".tile-row")[1];
   extraRow.querySelector(".tile-count").value = 3;
   document.querySelectorAll(".tile-row").forEach((row) => updateTileRow(row, false));
-  rowIndex(); generateTiling();
+  rowIndex(); renderPresetTiling("square");
   $("checkPrime").click(); $("factorize").click(); $("generatePrimes").click();
   $("solveLinear").click(); $("solveQuadratic").click(); $("calculateLine").click(); drawVectors();
   window.addEventListener("resize", () => {
