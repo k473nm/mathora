@@ -614,7 +614,22 @@
     img.src = url;
   });
 
-  // Initial values, initial results and responsive redraws
+
+  document.querySelectorAll("[data-tiling-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const kind = button.dataset.tilingPreset;
+      const rows = document.querySelectorAll(".tile-row");
+      const config = kind === "square" ? ["square",2,2] : kind === "triangle" ? ["triangle",3,3] : ["hexagon",1,2];
+      rows[0].querySelector(".tile-shape").value = config[0];
+      rows[1].querySelector(".tile-shape").value = config[0];
+      rows[0].querySelector(".tile-count").value = config[1];
+      rows[1].querySelector(".tile-count").value = config[2];
+      rows.forEach((row) => updateTileRow(row, true));
+      validateTiles(false);
+      generateTiling();
+    });
+  });
+\n  // Initial values, initial results and responsive redraws
   const extraRow = document.querySelectorAll(".tile-row")[1];
   extraRow.querySelector(".tile-count").value = 3;
   document.querySelectorAll(".tile-row").forEach((row) => updateTileRow(row, false));
