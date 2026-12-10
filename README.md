@@ -1,8 +1,8 @@
-# Mathora
+# Parametr
 
 **A modern interactive mathematics web application.**
 
-Mathora is a Persian, right-to-left mathematics workspace with a responsive interface, neon-inspired visual identity, light/dark themes and an installable PWA app shell.
+Parametr is a Persian, right-to-left mathematics workspace with a responsive interface, neon-inspired visual identity, light/dark themes and an installable PWA app shell.
 
 ## Current tools
 
