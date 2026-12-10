@@ -1826,7 +1826,7 @@ input::placeholder {
 .update-banner.hidden {
   display:none!important
 }
-/* Mathora refinement: typography, accessible layout and light-theme surfaces */
+/* Parametr refinement: typography, accessible layout and light-theme surfaces */
 :root {
   font-family:'Vazirmatn',Tahoma,sans-serif
 }
