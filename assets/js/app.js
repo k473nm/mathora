@@ -25,7 +25,7 @@
 
   // Navigation and theme
   const titles = {
-    dashboard: "نمای کلی", primes: "دنیای اعداد اول", graph: "رسم نمودار تابع",
+    dashboard: "نمای کلی", calculator: "ماشین‌حساب علمی", "number-theory": "ک.م.م و ب.م.م", primes: "دنیای اعداد اول", graph: "رسم نمودار تابع",
     vectors: "کارگاه بردارها", equations: "حل معادله", line: "معادله خط", tiling: "کارگاه کاشی‌کاری"
   };
   function navigate(view) {
@@ -40,7 +40,8 @@
   }
   document.querySelectorAll("[data-view]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.view)));
   document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.go)));
-  $("menuToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+  $("menuToggle").addEventListener("click", () => { const open = $("sidebar").classList.toggle("open"); $("menuToggle").setAttribute("aria-expanded", String(open)); });
+  $("sidebarCollapse").addEventListener("click", () => { const collapsed = document.body.classList.toggle("sidebar-collapsed"); $("sidebarCollapse").setAttribute("aria-expanded", String(!collapsed)); $("sidebarCollapse").setAttribute("aria-label", collapsed ? "باز کردن نوار کناری" : "جمع کردن نوار کناری"); });
   document.addEventListener("click", (event) => {
     if (window.innerWidth <= 850 && $("sidebar").classList.contains("open") &&
         !$("sidebar").contains(event.target) && !$("menuToggle").contains(event.target)) $("sidebar").classList.remove("open");
@@ -63,10 +64,10 @@
 
   // Safe arithmetic parser: no eval and no Function constructor.
   const functions = {
-    sin: Math.sin, cos: Math.cos, tan: Math.tan,
+    sin: (x) => Math.sin(x * Math.PI / 180), cos: (x) => Math.cos(x * Math.PI / 180), tan: (x) => Math.tan(x * Math.PI / 180),
     sqrt: Math.sqrt, abs: Math.abs, log: Math.log10,
     ln: Math.log, exp: Math.exp, asin: Math.asin,
-    acos: Math.acos, atan: Math.atan, floor: Math.floor,
+    acos: Math.acos, atan: (x) => Math.atan(x) * 180 / Math.PI, floor: Math.floor,
     ceil: Math.ceil, round: Math.round
   };
   function compileExpression(source) {
@@ -159,7 +160,44 @@
   });
   $("quickInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("quickCalculate").click(); });
 
-  // Prime number tools
+
+  // Scientific calculator and number theory utilities
+  function calculateScientific() {
+    try {
+      const expression = $("scientificInput").value.trim();
+      const value = compileExpression(expression)(0);
+      if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
+      $("scientificResult").textContent = "= " + fmt(value, 10);
+      $("scientificResult").classList.remove("result-error");
+    } catch (error) {
+      $("scientificResult").textContent = error.message;
+      $("scientificResult").classList.add("result-error");
+    }
+  }
+  $("calculatorEvaluate").addEventListener("click", calculateScientific);
+  $("scientificInput").addEventListener("keydown", (event) => { if (event.key === "Enter") calculateScientific(); });
+  $("calculatorClear").addEventListener("click", () => { $("scientificInput").value = ""; $("scientificResult").textContent = "عبارت پاک شد."; });
+  $("calculatorKeys").addEventListener("click", (event) => {
+    const button = event.target.closest("button"); if (!button) return;
+    const input = $("scientificInput"), start = input.selectionStart, end = input.selectionEnd;
+    if (button.dataset.action === "backspace") input.setRangeText("", Math.max(0,start-1), end, "end");
+    else if (button.dataset.key) input.setRangeText(button.dataset.key, start, end, "end");
+    input.focus();
+  });
+  function gcd(a,b) { while (b) [a,b] = [b,a%b]; return a; }
+  $("calculateGcdLcm").addEventListener("click", () => {
+    const raw = $("gcdLcmInput").value.trim();
+    const values = raw.split(/[\\s,،;]+/).filter(Boolean).map(Number);
+    if (values.length < 2 || values.length > 20 || values.some(n => !Number.isSafeInteger(n) || n < 1)) {
+      showResult("gcdResult", "حداقل دو و حداکثر بیست عدد صحیح مثبت وارد کن.", "result-error");
+      showResult("lcmResult", "ورودی معتبر نیست.", "result-error"); return;
+    }
+    const common = values.reduce((a,b) => gcd(a,b));
+    const multiple = values.reduce((a,b) => { const next = a / gcd(a,b) * b; return next <= Number.MAX_SAFE_INTEGER ? next : Infinity; }, 1);
+    showResult("gcdResult", "<div class='result-main'>ب.م.م = " + fa(common) + "</div><div class='result-sub'>بزرگ‌ترین عددی که همه ورودی‌ها بر آن بخش‌پذیرند.</div>", "result-success");
+    showResult("lcmResult", "<div class='result-main'>ک.م.م = " + (Number.isFinite(multiple) ? fa(multiple) : "بیش از محدوده امن محاسبه") + "</div><div class='result-sub'>کوچک‌ترین مضرب مثبت مشترک همه ورودی‌ها.</div>", Number.isFinite(multiple) ? "result-success" : "result-warning");
+  });
+\n  // Prime number tools
   function isPrime(n) {
     if (!Number.isSafeInteger(n) || n < 2) return false;
     if (n === 2 || n === 3) return true;
