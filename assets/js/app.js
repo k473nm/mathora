@@ -249,10 +249,13 @@
     showResult("factorResult", "<div class='result-main'>" + n + " = " + formula + "</div><div class='result-sub'>تجزیه به عوامل اول به‌صورت یکتا است.</div>", "result-success");
   });
   $("generatePrimes").addEventListener("click", () => {
+    const lower = Number($("primeStart").value);
     const limit = Number($("primeLimit").value);
-    if (!Number.isInteger(limit) || limit < 2 || limit > 20000) return toast("کران باید عددی بین ۲ تا ۲۰٬۰۰۰ باشد.");
-    const list = sieve(limit);
-    $("primeStats").innerHTML = "<div><strong>" + fa(list.length) + "</strong><span>تعداد اعداد اول</span></div><div><strong>" + fa(list[list.length - 1] || 0) + "</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>۲ تا " + fa(limit) + "</strong><span>بازه بررسی</span></div>";
+    if (!Number.isInteger(lower) || !Number.isInteger(limit) || lower < 2 || limit > 20000 || lower > limit) {
+      return toast("کران‌ها باید صحیح باشند؛ ۲ ≤ کران پایین ≤ کران بالا ≤ ۲۰٬۰۰۰.");
+    }
+    const list = sieve(limit).filter((prime) => prime >= lower);
+    $("primeStats").innerHTML = "<div><strong>" + fa(list.length) + "</strong><span>تعداد اعداد اول</span></div><div><strong>" + fa(list[list.length - 1] || 0) + "</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>" + fa(lower) + " تا " + fa(limit) + "</strong><span>بازه بررسی</span></div>";
     $("primeOutput").innerHTML = list.map((n) => "<span class='prime-chip'>" + n + "</span>").join("");
   });
 
