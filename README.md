@@ -8,7 +8,7 @@ Mathora is a Persian, right-to-left mathematics workspace with a responsive inte
 
 - **Prime number laboratory:** primality test, prime factorization and Sieve of Eratosthenes (up to 20,000).
 - **Function plotter:** plots expressions in x, including trigonometric functions, roots, logarithms and powers.
-- **Vector laboratory:** visualizes two vectors and their resultant, components, magnitude and direction.
+- **Vector workshop:** visualizes two vectors and their resultant, components, magnitude and direction.
 - **Equation solver:** linear equations and quadratic equations, including discriminant and complex-root reporting.
 - **Line equation studio:** derives a line from two points and plots it, including vertical lines.
 - **Geometric tiling workbench:** combines one main polygon and up to three complementary shapes, validates the 360° vertex-angle condition, previews a colored vertex arrangement and exports PNG.
