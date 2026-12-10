@@ -165,7 +165,8 @@
   function calculateScientific() {
     try {
       const expression = $("scientificInput").value.trim();
-      const scientificFunctions = { ...functions, sin: (x) => Math.sin(x * Math.PI / 180), cos: (x) => Math.cos(x * Math.PI / 180), tan: (x) => Math.tan(x * Math.PI / 180), asin: (x) => Math.asin(x) * 180 / Math.PI, acos: (x) => Math.acos(x) * 180 / Math.PI, atan: (x) => Math.atan(x) * 180 / Math.PI };\n      const value = compileExpression(expression, scientificFunctions)(0);
+      const scientificFunctions = { ...functions, sin: (x) => Math.sin(x * Math.PI / 180), cos: (x) => Math.cos(x * Math.PI / 180), tan: (x) => Math.tan(x * Math.PI / 180), asin: (x) => Math.asin(x) * 180 / Math.PI, acos: (x) => Math.acos(x) * 180 / Math.PI, atan: (x) => Math.atan(x) * 180 / Math.PI };
+      const value = compileExpression(expression, scientificFunctions)(0);
       if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
       $("scientificResult").textContent = "= " + fmt(value, 10);
       $("scientificResult").classList.remove("result-error");
@@ -197,7 +198,8 @@
     showResult("gcdResult", "<div class='result-main'>ب.م.م = " + fa(common) + "</div><div class='result-sub'>بزرگ‌ترین عددی که همه ورودی‌ها بر آن بخش‌پذیرند.</div>", "result-success");
     showResult("lcmResult", "<div class='result-main'>ک.م.م = " + (Number.isFinite(multiple) ? fa(multiple) : "بیش از محدوده امن محاسبه") + "</div><div class='result-sub'>کوچک‌ترین مضرب مثبت مشترک همه ورودی‌ها.</div>", Number.isFinite(multiple) ? "result-success" : "result-warning");
   });
-\n  // Prime number tools
+
+  // Prime number tools
   function isPrime(n) {
     if (!Number.isSafeInteger(n) || n < 2) return false;
     if (n === 2 || n === 3) return true;
@@ -632,7 +634,8 @@
       generateTiling();
     });
   });
-\n  // Initial values, initial results and responsive redraws
+
+  // Initial values, initial results and responsive redraws
   const extraRow = document.querySelectorAll(".tile-row")[1];
   extraRow.querySelector(".tile-count").value = 3;
   document.querySelectorAll(".tile-row").forEach((row) => updateTileRow(row, false));
