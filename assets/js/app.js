@@ -762,11 +762,41 @@
     const preset = presets[kind];
     if (!preset) return;
 
+    let tileMarkup;
+
+    if (kind === "hexagon") {
+      const hexagons = [];
+
+      for (let row = -1; row < 12; row++) {
+        const centerY = 33.75 + row * 67.5;
+        const rowOffset = row % 2 === 0 ? 38.971 : 0;
+
+        for (let column = -1; column < 12; column++) {
+          const centerX = rowOffset + column * 77.942;
+          const points = Array.from({ length: 6 }, (_, index) => {
+            const angle = (-90 + index * 60) * Math.PI / 180;
+            const x = centerX + 45 * Math.cos(angle);
+            const y = centerY + 45 * Math.sin(angle);
+            return x.toFixed(2) + "," + y.toFixed(2);
+          }).join(" ");
+          const fill = (row + column) % 2 === 0 ? "#173b55" : "#24486a";
+
+          hexagons.push(
+            "<polygon points='" + points + "' fill='" + fill + "' stroke='#55e5f2' stroke-width='2.5'/>"
+          );
+        }
+      }
+
+      tileMarkup = hexagons.join("");
+    } else {
+      tileMarkup = "<defs><pattern id='tilePattern' width='" + preset.width + "' height='" + preset.height + "' patternUnits='userSpaceOnUse'>" +
+        preset.pattern + "</pattern></defs><rect width='600' height='600' fill='url(#tilePattern)'/>";
+    }
+
     const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' role='img' aria-label='" + preset.title + "'>" +
-      "<defs><radialGradient id='mosaicGlow'><stop offset='0' stop-color='#315d85' stop-opacity='.35'/><stop offset='1' stop-color='#0b1020' stop-opacity='0'/></radialGradient>" +
-      "<pattern id='tilePattern' width='" + preset.width + "' height='" + preset.height + "' patternUnits='userSpaceOnUse'>" + preset.pattern + "</pattern></defs>" +
+      "<defs><radialGradient id='mosaicGlow'><stop offset='0' stop-color='#315d85' stop-opacity='.35'/><stop offset='1' stop-color='#0b1020' stop-opacity='0'/></radialGradient></defs>" +
       "<rect width='600' height='600' fill='#0b1425'/><rect width='600' height='600' fill='url(#mosaicGlow)'/>" +
-      "<rect width='600' height='600' fill='url(#tilePattern)'/></svg>";
+      tileMarkup + "</svg>";
 
     $("mosaicStage").innerHTML = svg;
     $("mosaicCaption").textContent = preset.title + " · الگو در دو جهت تکرار می‌شود و سطح را بدون فاصله می‌پوشاند.";
