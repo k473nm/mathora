@@ -8,7 +8,7 @@
   <title>Mathora | جهان تعاملی ریاضیات</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/style.css?v=1">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body>
   <div class="app-shell">
@@ -20,6 +20,8 @@
       <div class="sidebar-label">فضای ریاضی</div>
       <nav class="main-nav" aria-label="ابزارهای اصلی">
         <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span><span>نمای کلی</span></button>
+        <button class="nav-link" data-view="calculator"><span class="nav-icon">ƒ</span><span>ماشین‌حساب علمی</span></button>
+        <button class="nav-link" data-view="number-theory"><span class="nav-icon">∴</span><span>ک.م.م و ب.م.م</span></button>
         <button class="nav-link" data-view="primes"><span class="nav-icon">ℙ</span><span>دنیای اعداد اول</span><span class="nav-tag">ویژه</span></button>
         <button class="nav-link" data-view="graph"><span class="nav-icon">⌁</span><span>رسم نمودار تابع</span></button>
         <button class="nav-link" data-view="vectors"><span class="nav-icon">↗</span><span>کارگاه بردارها</span></button>
@@ -35,7 +37,8 @@
 
     <div class="main-area">
       <header class="topbar">
-        <button class="mobile-menu icon-button" id="menuToggle" aria-label="باز کردن منو">☰</button>
+        <button class="mobile-menu icon-button" id="menuToggle" aria-label="باز و بسته کردن منو" aria-expanded="false">☰</button>
+        <button class="desktop-sidebar-toggle icon-button" id="sidebarCollapse" aria-label="جمع کردن نوار کناری" aria-expanded="true">⇤</button>
         <div class="breadcrumb"><span>Mathora</span><i>/</i><strong id="pageTitle">نمای کلی</strong></div>
         <div class="top-actions">
           <span class="top-date" id="todayLabel"></span>
@@ -69,18 +72,39 @@
 
           <div class="dashboard-lower">
             <div class="panel spotlight-panel"><div class="panel-top"><span class="eyebrow">یک نکته ریاضی</span><span class="mini-badge">DID YOU KNOW?</span></div><div class="spotlight-number">∞</div><h3>اعداد اول، آجرهای سازنده اعداد طبیعی‌اند.</h3><p>هر عدد طبیعی بزرگ‌تر از ۱ را می‌توان به شکلی یکتا به حاصل‌ضرب اعداد اول تجزیه کرد؛ این ایده یکی از پایه‌های نظریه اعداد است.</p><button class="text-link" data-go="primes">ورود به دنیای اعداد اول <span>←</span></button></div>
-            <div class="panel quick-panel"><div class="panel-top"><span class="eyebrow">محاسبه سریع</span><span class="quick-icon">⌗</span></div><label for="quickInput">یک عبارت ریاضی وارد کن</label><div class="quick-input-row"><input id="quickInput" type="text" inputmode="decimal" placeholder="مثلاً (12 + 8) × 3" autocomplete="off"><button class="btn btn-primary" id="quickCalculate">محاسبه</button></div><div class="quick-result" id="quickResult">پاسخ اینجا نمایش داده می‌شود.</div><p class="muted tiny">عملگرهای + ،− ،× ،÷ و پرانتز پشتیبانی می‌شوند.</p></div>
+            <div class="panel quick-panel"><div class="panel-top"><span class="eyebrow">محاسبه سریع</span><span class="quick-icon">⌗</span></div><label for="quickInput">یک عبارت ریاضی وارد کن</label><div class="quick-input-row"><input id="quickInput" type="text" inputmode="decimal" placeholder="مثلاً (12 + 8) × 3" autocomplete="off"><button class="btn btn-primary" id="quickCalculate">محاسبه</button></div><div class="quick-keys" aria-label="توابع پرکاربرد"><button type="button" data-quick-insert="sqrt(">√</button><button type="button" data-quick-insert="sin(">sin</button><button type="button" data-quick-insert="cos(">cos</button><button type="button" data-quick-insert="tan(">tan</button><button type="button" data-quick-insert="log(">log</button><button type="button" data-quick-insert="ln(">ln</button><button type="button" data-quick-insert="^">xʸ</button><button type="button" data-quick-insert="pi">π</button></div><div class="quick-result" id="quickResult">پاسخ اینجا نمایش داده می‌شود.</div><button class="text-link quick-advanced-link" type="button" data-go="calculator">ورود به ماشین‌حساب علمی پیشرفته ←</button><p class="muted tiny">از توابع علمی، توان، ریشه و پرانتز استفاده کن؛ زاویه‌ها برحسب درجه‌اند.</p></div>
           </div>
           <footer class="app-footer"><span>Mathora <b>0.1.0</b></span><span>ساخته‌شده برای کنجکاوی‌های ریاضی</span></footer>
         </section>
 
+        <section class="view" id="view-calculator">
+          <div class="page-intro"><span class="eyebrow">SCIENTIFIC CALCULATOR · 01</span><h1>ماشین‌حساب <em>علمی</em></h1><p>عبارت‌های چندمرحله‌ای را با پرانتز، توان، ریشه، لگاریتم و توابع مثلثاتی محاسبه کن.</p></div>
+          <div class="panel scientific-calculator">
+            <div class="calculator-display"><label for="scientificInput">عبارت ریاضی <span>زاویه‌ها: درجه</span></label><input id="scientificInput" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="مثلاً sqrt(144) + 2^3"><div class="calculator-answer" id="scientificResult" aria-live="polite">پاسخ محاسبه اینجا نمایش داده می‌شود.</div></div>
+            <div class="calculator-keypad" id="calculatorKeys">
+              <button data-key="sin(">sin</button><button data-key="cos(">cos</button><button data-key="tan(">tan</button><button data-key="sqrt(">√</button><button data-key="^">xʸ</button>
+              <button data-key="asin(">sin⁻¹</button><button data-key="acos(">cos⁻¹</button><button data-key="atan(">tan⁻¹</button><button data-key="log(">log</button><button data-key="ln(">ln</button>
+              <button data-key="(">(</button><button data-key=")">)</button><button data-key="pi">π</button><button data-key="e">e</button>
+              <button data-key="7">۷</button><button data-key="8">۸</button><button data-key="9">۹</button><button data-key="/">÷</button><button data-key="^2">x²</button>
+              <button data-key="4">۴</button><button data-key="5">۵</button><button data-key="6">۶</button><button data-key="*">×</button><button data-key="sqrt(">√x</button>
+              <button data-key="1">۱</button><button data-key="2">۲</button><button data-key="3">۳</button><button data-key="-">−</button><button data-key="abs(">abs</button>
+              <button data-key="0">۰</button><button data-key=".">.</button><button data-key=",">,</button><button data-key="+">+</button><button data-action="backspace">⌫</button>
+            </div>
+            <div class="calculator-actions"><button class="btn btn-ghost" id="calculatorClear">پاک کردن</button><button class="btn btn-primary" id="calculatorEvaluate">محاسبه کن =</button></div>
+            <p class="muted tiny">توابع مثلثاتی با درجه محاسبه می‌شوند. برای لگاریتم طبیعی از ln و برای لگاریتم پایه ۱۰ از log استفاده کن.</p>
+          </div>
+        </section>
+        <section class="view" id="view-number-theory">
+          <div class="page-intro"><span class="eyebrow">NUMBER THEORY · 02</span><h1>ک.م.م و ب.م.م</h1><p>بزرگ‌ترین مقسوم‌علیه مشترک و کوچک‌ترین مضرب مشترک چند عدد را محاسبه کن.</p></div>
+          <div class="panel"><label for="gcdLcmInput">عددها را با فاصله یا ویرگول جدا کن</label><input id="gcdLcmInput" type="text" dir="ltr" value="12, 18, 30" placeholder="مثلاً 12, 18, 30"><div class="input-action"><button class="btn btn-primary" id="calculateGcdLcm">محاسبه ک.م.م و ب.م.م</button></div><div class="two-column gcd-results"><div class="result-box" id="gcdResult"><span class="result-placeholder">ب.م.م نمایش داده می‌شود.</span></div><div class="result-box" id="lcmResult"><span class="result-placeholder">ک.م.م نمایش داده می‌شود.</span></div></div><p class="muted tiny">عددهای صحیح مثبت وارد کن؛ امکان محاسبه برای چند عدد به‌صورت هم‌زمان وجود دارد.</p></div>
+        </section>
         <section class="view" id="view-primes">
-          <div class="page-intro"><span class="eyebrow">NUMBER THEORY LAB · 01</span><h1>دنیای <em>اعداد اول</em></h1><p>از یک عدد شروع کن؛ اول بودنش را بررسی کن، عوامل اولش را پیدا کن یا یک فهرست کامل بساز.</p></div>
+          <div class="page-intro"><span class="eyebrow">NUMBER THEORY WORKSHOP · 01</span><h1>دنیای <em>اعداد اول</em></h1><p>از یک عدد شروع کن؛ اول بودنش را بررسی کن، عوامل اولش را پیدا کن یا یک فهرست کامل بساز.</p></div>
           <div class="two-column">
-            <div class="panel"><div class="panel-heading"><div><span class="eyebrow">PRIMALITY TEST</span><h2>آزمایش اول بودن</h2></div><span class="panel-icon purple">ℙ</span></div><label for="primeInput">عدد مورد بررسی</label><div class="input-action"><input id="primeInput" type="number" min="0" step="1" value="997"><button class="btn btn-primary" id="checkPrime">بررسی کن</button></div><div class="result-box" id="primeResult" aria-live="polite"><span class="result-placeholder">نتیجه آزمون اینجا ظاهر می‌شود.</span></div></div>
+            <div class="panel"><div class="panel-heading"><div><span class="eyebrow">PRIMALITY TEST</span><h2>بررسی اول بودن</h2></div><span class="panel-icon purple">ℙ</span></div><label for="primeInput">عدد مورد بررسی</label><div class="input-action"><input id="primeInput" type="number" min="0" step="1" value="997"><button class="btn btn-primary" id="checkPrime">بررسی کن</button></div><div class="result-box" id="primeResult" aria-live="polite"><span class="result-placeholder">نتیجه آزمون اینجا ظاهر می‌شود.</span></div></div>
             <div class="panel"><div class="panel-heading"><div><span class="eyebrow">PRIME FACTORIZATION</span><h2>تجزیه به عوامل اول</h2></div><span class="panel-icon cyan">∏</span></div><label for="factorInput">عدد صحیح مثبت</label><div class="input-action"><input id="factorInput" type="number" min="1" step="1" value="360"><button class="btn btn-secondary" id="factorize">تجزیه کن</button></div><div class="result-box" id="factorResult" aria-live="polite"><span class="result-placeholder">مثلاً ۳۶۰ = ۲³ × ۳² × ۵</span></div></div>
           </div>
-          <div class="panel prime-list-panel"><div class="panel-heading"><div><span class="eyebrow">SIEVE OF ERATOSTHENES</span><h2>غربال اراتستن؛ شکار اعداد اول</h2><p class="muted">همه اعداد اول تا یک کران مشخص را با روش غربال پیدا کن.</p></div><span class="panel-icon teal">⌘</span></div><div class="input-action compact"><div class="field-grow"><label for="primeLimit">حد بالای بازه</label><input id="primeLimit" type="number" min="2" max="20000" value="200"></div><button class="btn btn-primary" id="generatePrimes">تولید اعداد اول</button></div><div class="prime-stats" id="primeStats"><div><strong>—</strong><span>تعداد اعداد اول</span></div><div><strong>—</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>—</strong><span>بازه بررسی</span></div></div><div class="prime-chips" id="primeOutput"><span class="result-placeholder">فهرست اعداد اول اینجا نمایش داده می‌شود.</span></div><p class="muted tiny">برای حفظ سرعت، کران این نسخه به ۲۰٬۰۰۰ محدود شده است.</p></div>
+          <div class="panel prime-list-panel"><div class="panel-heading"><div><span class="eyebrow">SIEVE OF ERATOSTHENES</span><h2>غربال اراتستن؛ شکار اعداد اول</h2><p class="muted">همه اعداد اول تا یک کران مشخص را با روش غربال پیدا کن.</p></div><span class="panel-icon teal">⌘</span></div><div class="input-action compact prime-range-controls"><div class="field-grow"><label for="primeStart">کران پایین</label><input id="primeStart" type="number" min="2" max="20000" value="2"></div><div class="field-grow"><label for="primeLimit">کران بالا</label><input id="primeLimit" type="number" min="2" max="20000" value="200"></div><button class="btn btn-primary" id="generatePrimes">تولید اعداد اول</button></div><div class="prime-stats" id="primeStats"><div><strong>—</strong><span>تعداد اعداد اول</span></div><div><strong>—</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>—</strong><span>بازه بررسی</span></div></div><div class="prime-chips" id="primeOutput"><span class="result-placeholder">فهرست اعداد اول اینجا نمایش داده می‌شود.</span></div><p class="muted tiny">برای حفظ سرعت، کران این نسخه به ۲۰٬۰۰۰ محدود شده است.</p></div>
           <div class="info-strip"><span>✦</span><p><strong>یادت باشد:</strong> عدد ۱ نه اول است و نه مرکب؛ عدد اول دقیقاً دو مقسوم‌علیه مثبت دارد: ۱ و خودش.</p></div>
         </section>
 
@@ -120,11 +144,11 @@
           <div class="page-intro"><span class="eyebrow">GEOMETRY × PATTERN DESIGN · 06</span><h1>کارگاه <em>کاشی‌کاری</em></h1><p>شکل‌ها، اندازه‌ها و زاویه‌های داخلی را انتخاب کن؛ بعد ببین چگونه می‌توانند دور یک رأس کنار هم قرار بگیرند.</p></div>
           <div class="tiling-layout">
             <div class="panel tiling-editor"><div class="panel-heading"><div><span class="eyebrow">TILE COMPOSER</span><h2>تعریف قطعات هندسی</h2><p class="muted">یک شکل اصلی و یک تا سه شکل مکمل اضافه کن.</p></div><span class="panel-icon orange">⬡</span></div>
-              <div class="tile-rows" id="tileRows">
+              <div class="tiling-presets"><strong>شروع سریع</strong><span class="muted tiny">یکی از الگوهای آماده را انتخاب کن؛ نقش فوراً ساخته می‌شود.</span><div><button type="button" data-tiling-preset="square">چهار مربع</button><button type="button" data-tiling-preset="triangle">شش مثلث</button><button type="button" data-tiling-preset="hexagon">سه شش‌ضلعی</button></div></div><details class="tiling-advanced"><summary>تنظیمات پیشرفته شکل‌ها و زاویه‌ها</summary><div class="tile-rows" id="tileRows">
                 <div class="tile-row" data-tile-row="base"><div class="tile-row-head"><strong><span class="row-index">۱</span> شکل اصلی</strong><span class="tile-role">قطعه پایه</span></div><div class="tile-fields"><div class="field-grow"><label>نوع شکل</label><select class="tile-shape"><option value="triangle">مثلث متساوی‌الاضلاع</option><option value="square" selected>مربع</option><option value="rectangle">مستطیل</option><option value="pentagon">پنج‌ضلعی منتظم</option><option value="hexagon">شش‌ضلعی منتظم</option><option value="octagon">هشت‌ضلعی منتظم</option><option value="custom">چندضلعی منتظم دلخواه</option></select></div><div><label>طول ضلع</label><input class="tile-size" type="number" min="1" max="200" value="60"></div><div class="field-angle"><label>زاویه داخلی (درجه)</label><input class="tile-angle" type="number" min="1" max="179" value="90"></div><div><label>تعداد در رأس</label><input class="tile-count" type="number" min="1" max="12" value="2"></div><div class="field-sides hidden"><label>تعداد ضلع</label><input class="tile-sides" type="number" min="3" max="12" value="7"></div><div class="field-width hidden"><label>عرض</label><input class="tile-width" type="number" min="1" max="200" value="80"></div></div></div>
                 <div class="tile-row" data-tile-row="extra"><div class="tile-row-head"><strong><span class="row-index">۲</span> شکل مکمل ۱</strong><button class="remove-tile hidden" type="button" aria-label="حذف شکل">×</button></div><div class="tile-fields"><div class="field-grow"><label>نوع شکل</label><select class="tile-shape"><option value="triangle" selected>مثلث متساوی‌الاضلاع</option><option value="square">مربع</option><option value="rectangle">مستطیل</option><option value="pentagon">پنج‌ضلعی منتظم</option><option value="hexagon">شش‌ضلعی منتظم</option><option value="octagon">هشت‌ضلعی منتظم</option><option value="custom">چندضلعی منتظم دلخواه</option></select></div><div><label>طول ضلع</label><input class="tile-size" type="number" min="1" max="200" value="60"></div><div class="field-angle"><label>زاویه داخلی (درجه)</label><input class="tile-angle" type="number" min="1" max="179" value="60"></div><div><label>تعداد در رأس</label><input class="tile-count" type="number" min="1" max="12" value="2"></div><div class="field-sides hidden"><label>تعداد ضلع</label><input class="tile-sides" type="number" min="3" max="12" value="7"></div><div class="field-width hidden"><label>عرض</label><input class="tile-width" type="number" min="1" max="200" value="80"></div></div></div>
               </div>
-              <button class="add-tile-button" id="addTile" type="button">＋ افزودن شکل مکمل <span>(حداکثر ۳ شکل)</span></button>
+              <button class="add-tile-button" id="addTile" type="button">＋ افزودن شکل مکمل <span>(حداکثر ۳ شکل)</span></button></details>
               <div class="tiling-actions"><button class="btn btn-primary" id="generateTiling">ساخت الگوی کاشی‌کاری <span>✦</span></button><button class="btn btn-ghost" id="resetTiling">بازنشانی</button></div>
               <div class="tiling-validation" id="tilingValidation" aria-live="polite">زاویه‌های داخلیِ انتخاب‌شده باید در مجموع به ۳۶۰ درجه برسند.</div>
             </div>
@@ -137,6 +161,6 @@
   </div>
   <div class="update-banner hidden" id="updateBanner" role="status"><span><strong>نسخه جدید Mathora آماده است.</strong><small>برای دریافت امکانات و اصلاحات تازه، برنامه را به‌روزرسانی کن.</small></span><button id="applyUpdate" type="button">به‌روزرسانی</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/js/app.js?v=1" defer></script>
+  <script src="assets/js/app.js?v=4" defer></script>
 </body>
 </html>

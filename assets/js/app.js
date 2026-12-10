@@ -25,7 +25,7 @@
 
   // Navigation and theme
   const titles = {
-    dashboard: "نمای کلی", primes: "دنیای اعداد اول", graph: "رسم نمودار تابع",
+    dashboard: "نمای کلی", calculator: "ماشین‌حساب علمی", "number-theory": "ک.م.م و ب.م.م", primes: "دنیای اعداد اول", graph: "رسم نمودار تابع",
     vectors: "کارگاه بردارها", equations: "حل معادله", line: "معادله خط", tiling: "کارگاه کاشی‌کاری"
   };
   function navigate(view) {
@@ -34,16 +34,40 @@
     document.querySelectorAll(".nav-link").forEach((el) => el.classList.toggle("active", el.dataset.view === view));
     $("pageTitle").textContent = titles[view];
     $("sidebar").classList.remove("open");
+    $("menuToggle").setAttribute("aria-expanded", "false");
     if (view === "graph" && window.lastGraphFunction) drawFunction();
     if (view === "vectors") drawVectors();
     if (view === "line" && window.lastLineData) drawLine();
   }
   document.querySelectorAll("[data-view]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.view)));
   document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.go)));
-  $("menuToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+  $("menuToggle").addEventListener("click", () => {
+    const open = $("sidebar").classList.toggle("open");
+    $("menuToggle").setAttribute("aria-expanded", String(open));
+  });
+
+  $("sidebarCollapse").addEventListener("click", () => {
+    const collapsed = document.body.classList.toggle("sidebar-collapsed");
+    $("sidebarCollapse").setAttribute("aria-expanded", String(!collapsed));
+    $("sidebarCollapse").setAttribute(
+      "aria-label",
+      collapsed ? "باز کردن نوار کناری" : "جمع کردن نوار کناری"
+    );
+  });
+
   document.addEventListener("click", (event) => {
-    if (window.innerWidth <= 850 && $("sidebar").classList.contains("open") &&
-        !$("sidebar").contains(event.target) && !$("menuToggle").contains(event.target)) $("sidebar").classList.remove("open");
+    const clickedOutside =
+      !$("sidebar").contains(event.target) &&
+      !$("menuToggle").contains(event.target);
+
+    if (
+      window.innerWidth <= 850 &&
+      $("sidebar").classList.contains("open") &&
+      clickedOutside
+    ) {
+      $("sidebar").classList.remove("open");
+      $("menuToggle").setAttribute("aria-expanded", "false");
+    }
   });
   const storedTheme = localStorage.getItem("mathora-theme");
   if (storedTheme === "light") document.documentElement.dataset.theme = "light";
@@ -69,7 +93,7 @@
     acos: Math.acos, atan: Math.atan, floor: Math.floor,
     ceil: Math.ceil, round: Math.round
   };
-  function compileExpression(source) {
+  function compileExpression(source, functionSet = functions) {
     let text = String(source || "").toLowerCase().replace(/×/g, "*").replace(/÷/g, "/")
       .replace(/[−–]/g, "-").replace(/π/g, "pi").replace(/\s+/g, "");
     if (!text) throw new Error("عبارت خالی است.");
@@ -84,10 +108,10 @@
     }
     const expanded = [];
     const isAtomEnd = (t) => t === ")" || /^(\d|x$|pi$|e$)/.test(t);
-    const isAtomStart = (t) => t === "(" || /^(\d|x$|pi$|e$)/.test(t) || Object.prototype.hasOwnProperty.call(functions, t);
+    const isAtomStart = (t) => t === "(" || /^(\d|x$|pi$|e$)/.test(t) || Object.prototype.hasOwnProperty.call(functionSet, t);
     for (let j = 0; j < tokens.length; j++) {
       const previous = tokens[j - 1], current = tokens[j];
-      if (j > 0 && isAtomEnd(previous) && isAtomStart(current) && !(Object.prototype.hasOwnProperty.call(functions, previous) && current === "(")) expanded.push("*");
+      if (j > 0 && isAtomEnd(previous) && isAtomStart(current) && !(Object.prototype.hasOwnProperty.call(functionSet, previous) && current === "(")) expanded.push("*");
       expanded.push(current);
     }
     let p = 0;
@@ -105,11 +129,11 @@
       if (token === "x") return (x) => x;
       if (token === "pi") return () => Math.PI;
       if (token === "e") return () => Math.E;
-      if (Object.prototype.hasOwnProperty.call(functions, token)) {
+      if (Object.prototype.hasOwnProperty.call(functionSet, token)) {
         if (take() !== "(") throw new Error("پس از نام تابع باید پرانتز باز بیاید.");
         const arg = expression();
         if (take() !== ")") throw new Error("پرانتز تابع بسته نشده است.");
-        return (x) => functions[token](arg(x));
+        return (x) => functionSet[token](arg(x));
       }
       throw new Error("عبارت یا تابع ناشناخته است: " + token);
     }
@@ -148,16 +172,96 @@
     return result;
   }
 
+  // Scientific functions use degrees in the calculator and quick calculator.
+  const scientificFunctions = {
+    ...functions,
+    sin: (value) => Math.sin(value * Math.PI / 180),
+    cos: (value) => Math.cos(value * Math.PI / 180),
+    tan: (value) => Math.tan(value * Math.PI / 180),
+    asin: (value) => Math.asin(value) * 180 / Math.PI,
+    acos: (value) => Math.acos(value) * 180 / Math.PI,
+    atan: (value) => Math.atan(value) * 180 / Math.PI
+  };
+
   // Quick calculator
-  $("quickCalculate").addEventListener("click", () => {
+  function calculateQuick() {
     try {
-      const fn = compileExpression($("quickInput").value.replace(/,/g, "."));
-      const value = fn(0);
-      if (!Number.isFinite(value)) throw new Error("نتیجه عدد حقیقی متناهی نیست.");
+      const expression = $("quickInput").value.replace(/,/g, ".").trim();
+      const value = compileExpression(expression, scientificFunctions)(0);
+
+      if (!Number.isFinite(value)) {
+        throw new Error("نتیجه عدد حقیقی متناهی نیست.");
+      }
+
       $("quickResult").textContent = "= " + fmt(value, 8);
-    } catch (error) { $("quickResult").textContent = error.message; }
+    } catch (error) {
+      $("quickResult").textContent = error.message;
+    }
+  }
+
+  $("quickCalculate").addEventListener("click", calculateQuick);
+  $("quickInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") calculateQuick();
   });
-  $("quickInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("quickCalculate").click(); });
+
+  document.querySelectorAll("[data-quick-insert]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = $("quickInput");
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.setRangeText(button.dataset.quickInsert, start, end, "end");
+      input.focus();
+    });
+  });
+
+  // Scientific calculator and number theory utilities
+  function calculateScientific() {
+    try {
+      const expression = $("scientificInput").value.trim();
+      const value = compileExpression(expression, scientificFunctions)(0);
+
+      if (!Number.isFinite(value)) {
+        throw new Error("نتیجه حقیقی و متناهی نیست.");
+      }
+
+      $("scientificResult").textContent = "= " + fmt(value, 10);
+      $("scientificResult").classList.remove("result-error");
+    } catch (error) {
+      $("scientificResult").textContent = error.message;
+      $("scientificResult").classList.add("result-error");
+    }
+  }
+  $("calculatorEvaluate").addEventListener("click", calculateScientific);
+  $("scientificInput").addEventListener("keydown", (event) => { if (event.key === "Enter") calculateScientific(); });
+  $("calculatorClear").addEventListener("click", () => { $("scientificInput").value = ""; $("scientificResult").textContent = "عبارت پاک شد."; });
+  $("calculatorKeys").addEventListener("click", (event) => {
+    const button = event.target.closest("button"); if (!button) return;
+    const input = $("scientificInput"), start = input.selectionStart, end = input.selectionEnd;
+    if (button.dataset.action === "backspace") {
+      const from = start === end ? Math.max(0, start - 1) : start;
+      input.setRangeText("", from, end, "end");
+    } else if (button.dataset.key) {
+      input.setRangeText(button.dataset.key, start, end, "end");
+    }
+    input.focus();
+  });
+  function gcd(a,b) { while (b) [a,b] = [b,a%b]; return a; }
+  $("calculateGcdLcm").addEventListener("click", () => {
+    const raw = $("gcdLcmInput").value.trim();
+    const values = raw.split(/[\\s,،;]+/).filter(Boolean).map(Number);
+    if (values.length < 2 || values.length > 20 || values.some(n => !Number.isSafeInteger(n) || n < 1)) {
+      showResult("gcdResult", "حداقل دو و حداکثر بیست عدد صحیح مثبت وارد کن.", "result-error");
+      showResult("lcmResult", "ورودی معتبر نیست.", "result-error"); return;
+    }
+    const common = values.reduce((a,b) => gcd(a,b));
+    const multiple = values.reduce((a, b) => {
+      if (!Number.isFinite(a)) return Infinity;
+      const next = (a / gcd(a, b)) * b;
+      return Number.isSafeInteger(next) ? next : Infinity;
+    }, 1);
+    showResult("gcdResult", "<div class='result-main'>ب.م.م = " + fa(common) + "</div><div class='result-sub'>بزرگ‌ترین عددی که همه ورودی‌ها بر آن بخش‌پذیرند.</div>", "result-success");
+    showResult("lcmResult", "<div class='result-main'>ک.م.م = " + (Number.isFinite(multiple) ? fa(multiple) : "بیش از محدوده امن محاسبه") + "</div><div class='result-sub'>کوچک‌ترین مضرب مثبت مشترک همه ورودی‌ها.</div>", Number.isFinite(multiple) ? "result-success" : "result-warning");
+  });
 
   // Prime number tools
   function isPrime(n) {
@@ -211,10 +315,13 @@
     showResult("factorResult", "<div class='result-main'>" + n + " = " + formula + "</div><div class='result-sub'>تجزیه به عوامل اول به‌صورت یکتا است.</div>", "result-success");
   });
   $("generatePrimes").addEventListener("click", () => {
+    const lower = Number($("primeStart").value);
     const limit = Number($("primeLimit").value);
-    if (!Number.isInteger(limit) || limit < 2 || limit > 20000) return toast("کران باید عددی بین ۲ تا ۲۰٬۰۰۰ باشد.");
-    const list = sieve(limit);
-    $("primeStats").innerHTML = "<div><strong>" + fa(list.length) + "</strong><span>تعداد اعداد اول</span></div><div><strong>" + fa(list[list.length - 1] || 0) + "</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>۲ تا " + fa(limit) + "</strong><span>بازه بررسی</span></div>";
+    if (!Number.isInteger(lower) || !Number.isInteger(limit) || lower < 2 || limit > 20000 || lower > limit) {
+      return toast("کران‌ها باید صحیح باشند؛ ۲ ≤ کران پایین ≤ کران بالا ≤ ۲۰٬۰۰۰.");
+    }
+    const list = sieve(limit).filter((prime) => prime >= lower);
+    $("primeStats").innerHTML = "<div><strong>" + fa(list.length) + "</strong><span>تعداد اعداد اول</span></div><div><strong>" + fa(list[list.length - 1] || 0) + "</strong><span>بزرگ‌ترین عدد اول</span></div><div><strong>" + fa(lower) + " تا " + fa(limit) + "</strong><span>بازه بررسی</span></div>";
     $("primeOutput").innerHTML = list.map((n) => "<span class='prime-chip'>" + n + "</span>").join("");
   });
 
@@ -574,6 +681,22 @@
     };
     img.onerror = () => { URL.revokeObjectURL(url); toast("ساخت تصویر خروجی ناموفق بود."); };
     img.src = url;
+  });
+
+
+  document.querySelectorAll("[data-tiling-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const kind = button.dataset.tilingPreset;
+      const rows = document.querySelectorAll(".tile-row");
+      const config = kind === "square" ? ["square",2,2] : kind === "triangle" ? ["triangle",3,3] : ["hexagon",1,2];
+      rows[0].querySelector(".tile-shape").value = config[0];
+      rows[1].querySelector(".tile-shape").value = config[0];
+      rows[0].querySelector(".tile-count").value = config[1];
+      rows[1].querySelector(".tile-count").value = config[2];
+      rows.forEach((row) => updateTileRow(row, true));
+      validateTiles(false);
+      generateTiling();
+    });
   });
 
   // Initial values, initial results and responsive redraws
