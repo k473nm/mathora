@@ -34,6 +34,7 @@
     document.querySelectorAll(".nav-link").forEach((el) => el.classList.toggle("active", el.dataset.view === view));
     $("pageTitle").textContent = titles[view];
     $("sidebar").classList.remove("open");
+    $("menuToggle").setAttribute("aria-expanded", "false");
     if (view === "graph" && window.lastGraphFunction) drawFunction();
     if (view === "vectors") drawVectors();
     if (view === "line" && window.lastLineData) drawLine();
