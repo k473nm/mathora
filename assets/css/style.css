@@ -2184,3 +2184,33 @@ body.sidebar-collapsed .desktop-sidebar-toggle:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+.quick-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.quick-keys button {
+  min-width: 39px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--cyan);
+  font-size: 10px;
+  direction: ltr;
+}
+
+.quick-keys button:hover {
+  border-color: var(--cyan);
+  background: rgba(77, 228, 244, 0.08);
+}
+
+.quick-advanced-link {
+  display: inline-block;
+  margin-top: 12px;
+}
