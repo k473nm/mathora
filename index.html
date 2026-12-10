@@ -22,7 +22,7 @@
         <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span><span>نمای کلی</span></button>
         <button class="nav-link" data-view="primes"><span class="nav-icon">ℙ</span><span>دنیای اعداد اول</span><span class="nav-tag">ویژه</span></button>
         <button class="nav-link" data-view="graph"><span class="nav-icon">⌁</span><span>رسم نمودار تابع</span></button>
-        <button class="nav-link" data-view="vectors"><span class="nav-icon">↗</span><span>آزمایشگاه بردارها</span></button>
+        <button class="nav-link" data-view="vectors"><span class="nav-icon">↗</span><span>کارگاه بردارها</span></button>
         <button class="nav-link" data-view="equations"><span class="nav-icon">x²</span><span>حل معادله</span></button>
         <button class="nav-link" data-view="line"><span class="nav-icon">╱</span><span>معادله خط</span></button>
         <button class="nav-link" data-view="tiling"><span class="nav-icon">⬡</span><span>کارگاه کاشی‌کاری</span><span class="nav-tag new">جدید</span></button>
@@ -68,7 +68,7 @@
           </div>
 
           <div class="dashboard-lower">
-            <div class="panel spotlight-panel"><div class="panel-top"><span class="eyebrow">یک نکته ریاضی</span><span class="mini-badge">DID YOU KNOW?</span></div><div class="spotlight-number">∞</div><h3>اعداد اول، آجرهای سازنده اعداد طبیعی‌اند.</h3><p>هر عدد طبیعی بزرگ‌تر از ۱ را می‌توان به شکلی یکتا به حاصل‌ضرب اعداد اول تجزیه کرد؛ این ایده یکی از پایه‌های نظریه اعداد است.</p><button class="text-link" data-go="primes">ورود به آزمایشگاه اعداد اول <span>←</span></button></div>
+            <div class="panel spotlight-panel"><div class="panel-top"><span class="eyebrow">یک نکته ریاضی</span><span class="mini-badge">DID YOU KNOW?</span></div><div class="spotlight-number">∞</div><h3>اعداد اول، آجرهای سازنده اعداد طبیعی‌اند.</h3><p>هر عدد طبیعی بزرگ‌تر از ۱ را می‌توان به شکلی یکتا به حاصل‌ضرب اعداد اول تجزیه کرد؛ این ایده یکی از پایه‌های نظریه اعداد است.</p><button class="text-link" data-go="primes">ورود به دنیای اعداد اول <span>←</span></button></div>
             <div class="panel quick-panel"><div class="panel-top"><span class="eyebrow">محاسبه سریع</span><span class="quick-icon">⌗</span></div><label for="quickInput">یک عبارت ریاضی وارد کن</label><div class="quick-input-row"><input id="quickInput" type="text" inputmode="decimal" placeholder="مثلاً (12 + 8) × 3" autocomplete="off"><button class="btn btn-primary" id="quickCalculate">محاسبه</button></div><div class="quick-result" id="quickResult">پاسخ اینجا نمایش داده می‌شود.</div><p class="muted tiny">عملگرهای + ،− ،× ،÷ و پرانتز پشتیبانی می‌شوند.</p></div>
           </div>
           <footer class="app-footer"><span>Mathora <b>0.1.0</b></span><span>ساخته‌شده برای کنجکاوی‌های ریاضی</span></footer>
@@ -91,7 +91,7 @@
         </section>
 
         <section class="view" id="view-vectors">
-          <div class="page-intro"><span class="eyebrow">VECTOR LAB · 03</span><h1>آزمایشگاه <em>بردارها</em></h1><p>دو بردار را با مؤلفه‌هایشان تعریف کن و جمع، اندازه و جهت بردار برآیند را بررسی کن.</p></div>
+          <div class="page-intro"><span class="eyebrow">VECTOR LAB · 03</span><h1>کارگاه <em>بردارها</em></h1><p>دو بردار را با مؤلفه‌هایشان تعریف کن و جمع، اندازه و جهت بردار برآیند را بررسی کن.</p></div>
           <div class="two-column vector-layout">
             <div class="panel"><div class="panel-heading"><div><span class="eyebrow">COMPONENTS</span><h2>تعریف بردارها</h2></div><span class="panel-icon cyan">→</span></div><div class="vector-form"><div class="vector-row"><span class="vector-dot dot-a">A</span><div><label for="ax">مؤلفه x</label><input id="ax" type="number" value="4" step="0.5"></div><div><label for="ay">مؤلفه y</label><input id="ay" type="number" value="3" step="0.5"></div></div><div class="vector-row"><span class="vector-dot dot-b">B</span><div><label for="bx">مؤلفه x</label><input id="bx" type="number" value="2" step="0.5"></div><div><label for="by">مؤلفه y</label><input id="by" type="number" value="-1" step="0.5"></div></div><button class="btn btn-primary full-width" id="drawVectors">محاسبه و نمایش بردارها</button></div><div class="vector-results" id="vectorResults"><div><span>A + B</span><strong>—</strong></div><div><span>اندازه برآیند</span><strong>—</strong></div><div><span>زاویه با محور x</span><strong>—</strong></div></div></div>
             <div class="panel vector-visual-panel"><div class="panel-heading"><div><span class="eyebrow">VECTOR VISUALIZER</span><h2>نمایش روی صفحه مختصات</h2></div><span class="muted tiny">مبدأ مشترک</span></div><canvas id="vectorCanvas" aria-label="نمایش بردارها"></canvas><div class="legend"><span><i class="legend-a"></i> بردار A</span><span><i class="legend-b"></i> بردار B</span><span><i class="legend-r"></i> برآیند A+B</span></div></div>
