@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Mathora؛ جعبه‌ابزار تعاملی ریاضیات برای محاسبه، کشف و یادگیری.">
-  <title>Mathora | جهان تعاملی ریاضیات</title>
+  <meta name="description" content="Parametr؛ جعبه‌ابزار تعاملی ریاضیات برای محاسبه، کشف و یادگیری.">
+  <title>Parametr | جهان تعاملی ریاضیات</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#dashboard" aria-label="Mathora صفحه اصلی">
-        <span class="brand-mark">M<span>∑</span></span>
-        <span class="brand-copy"><strong>Mathora</strong><small>Explore · Calculate · Discover</small></span>
+      <a class="brand" href="#dashboard" aria-label="Parametr صفحه اصلی">
+        <span class="brand-mark">P<span>∑</span></span>
+        <span class="brand-copy"><strong>Parametr</strong><small>Explore · Calculate · Discover</small></span>
       </a>
       <div class="sidebar-label">فضای ریاضی</div>
       <nav class="main-nav" aria-label="ابزارهای اصلی">
@@ -39,7 +39,7 @@
       <header class="topbar">
         <button class="mobile-menu icon-button" id="menuToggle" aria-label="باز و بسته کردن منو" aria-expanded="false">☰</button>
         <button class="desktop-sidebar-toggle icon-button" id="sidebarCollapse" aria-label="جمع کردن نوار کناری" aria-expanded="true">⇤</button>
-        <div class="breadcrumb"><span>Mathora</span><i>/</i><strong id="pageTitle">نمای کلی</strong></div>
+        <div class="breadcrumb"><span>Parametr</span><i>/</i><strong id="pageTitle">نمای کلی</strong></div>
         <div class="top-actions">
           <span class="top-date" id="todayLabel"></span>
           <button class="icon-button theme-toggle" id="themeToggle" aria-label="تغییر پوسته"><span id="themeGlyph">☾</span></button>
@@ -51,7 +51,7 @@
           <div class="hero-panel">
             <div class="hero-copy">
               <span class="eyebrow"><span class="eyebrow-dot"></span> یک زمین بازی برای ذهن‌های کنجکاو</span>
-              <h1>به دنیای <em>Mathora</em> خوش آمدی.</h1>
+              <h1>به دنیای <em>Parametr</em> خوش آمدی.</h1>
               <p>محاسبه کن، نمودار بکش، الگوها را کشف کن و ریاضیات را از زاویه‌ای تازه ببین.</p>
               <div class="hero-actions"><button class="btn btn-primary" data-go="primes">کشف اعداد اول <span>←</span></button><button class="btn btn-ghost" data-go="tiling">ساخت کاشی‌کاری <span>✦</span></button></div>
             </div>
@@ -59,7 +59,7 @@
               <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
               <div class="hero-core">∑</div><span class="float-symbol s-one">π</span><span class="float-symbol s-two">√x</span><span class="float-symbol s-three">∞</span><span class="float-symbol s-four">∠</span>
             </div>
-            <div class="hero-watermark">MATHORA / 01</div>
+            <div class="hero-watermark">PARAMETR / 01</div>
           </div>
 
           <div class="section-heading"><div><span class="eyebrow">شروع سریع</span><h2>ابزارهای محبوب</h2></div><span class="muted small">برای شروع یک ابزار را انتخاب کن</span></div>
@@ -74,7 +74,7 @@
             <div class="panel spotlight-panel"><div class="panel-top"><span class="eyebrow">یک نکته ریاضی</span><span class="mini-badge">DID YOU KNOW?</span></div><div class="spotlight-number">∞</div><h3>اعداد اول، آجرهای سازنده اعداد طبیعی‌اند.</h3><p>هر عدد طبیعی بزرگ‌تر از ۱ را می‌توان به شکلی یکتا به حاصل‌ضرب اعداد اول تجزیه کرد؛ این ایده یکی از پایه‌های نظریه اعداد است.</p><button class="text-link" data-go="primes">ورود به دنیای اعداد اول <span>←</span></button></div>
             <div class="panel quick-panel"><div class="panel-top"><span class="eyebrow">محاسبه سریع</span><span class="quick-icon">⌗</span></div><label for="quickInput">یک عبارت ریاضی وارد کن</label><div class="quick-input-row"><input id="quickInput" type="text" inputmode="decimal" placeholder="مثلاً (12 + 8) × 3" autocomplete="off"><button class="btn btn-primary" id="quickCalculate">محاسبه</button></div><div class="quick-keys" aria-label="توابع پرکاربرد"><button type="button" data-quick-insert="sqrt(">√</button><button type="button" data-quick-insert="sin(">sin</button><button type="button" data-quick-insert="cos(">cos</button><button type="button" data-quick-insert="tan(">tan</button><button type="button" data-quick-insert="log(">log</button><button type="button" data-quick-insert="ln(">ln</button><button type="button" data-quick-insert="^">xʸ</button><button type="button" data-quick-insert="pi">π</button></div><div class="quick-result" id="quickResult">پاسخ اینجا نمایش داده می‌شود.</div><button class="text-link quick-advanced-link" type="button" data-go="calculator">ورود به ماشین‌حساب علمی پیشرفته ←</button><p class="muted tiny">از توابع علمی، توان، ریشه و پرانتز استفاده کن؛ زاویه‌ها برحسب درجه‌اند.</p></div>
           </div>
-          <footer class="app-footer"><span>Mathora <b>0.1.0</b></span><span>ساخته‌شده برای کنجکاوی‌های ریاضی</span></footer>
+          <footer class="app-footer"><span>Parametr <b>0.1.0</b></span><span>ساخته‌شده برای کنجکاوی‌های ریاضی</span></footer>
         </section>
 
         <section class="view" id="view-calculator">
@@ -159,8 +159,8 @@
       </main>
     </div>
   </div>
-  <div class="update-banner hidden" id="updateBanner" role="status"><span><strong>نسخه جدید Mathora آماده است.</strong><small>برای دریافت امکانات و اصلاحات تازه، برنامه را به‌روزرسانی کن.</small></span><button id="applyUpdate" type="button">به‌روزرسانی</button></div>
+  <div class="update-banner hidden" id="updateBanner" role="status"><span><strong>نسخه جدید Parametr آماده است.</strong><small>برای دریافت امکانات و اصلاحات تازه، برنامه را به‌روزرسانی کن.</small></span><button id="applyUpdate" type="button">به‌روزرسانی</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/js/app.js?v=8" defer></script>
+  <script src="assets/js/app.js?v=9" defer></script>
 </body>
 </html>
