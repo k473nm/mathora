@@ -26,7 +26,7 @@
   // Navigation and theme
   const titles = {
     dashboard: "نمای کلی", primes: "دنیای اعداد اول", graph: "رسم نمودار تابع",
-    vectors: "آزمایشگاه بردارها", equations: "حل معادله", line: "معادله خط", tiling: "کارگاه کاشی‌کاری"
+    vectors: "کارگاه بردارها", equations: "حل معادله", line: "معادله خط", tiling: "کارگاه کاشی‌کاری"
   };
   function navigate(view) {
     if (!titles[view]) return;
