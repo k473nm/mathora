@@ -5,7 +5,7 @@ const APP_SHELL = [
   "./assets/css/style.css?v=8",
   "./assets/js/app.js?v=9",
   "./manifest.webmanifest",
-  "./assets/icon.svg"
+  "./assets/icon.svg?v=2"
 ];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
