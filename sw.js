@@ -1,9 +1,9 @@
-const CACHE_NAME = "mathora-shell-v14";
+const CACHE_NAME = "parametr-shell-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./assets/css/style.css?v=7",
-  "./assets/js/app.js?v=8",
+  "./assets/js/app.js?v=9",
   "./manifest.webmanifest",
   "./assets/icon.svg"
 ];
@@ -11,7 +11,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
 });
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("mathora-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("parametr-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (event) => {
   const request = event.request;
