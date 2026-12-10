@@ -41,11 +41,33 @@
   }
   document.querySelectorAll("[data-view]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.view)));
   document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.go)));
-  $("menuToggle").addEventListener("click", () => { const open = $("sidebar").classList.toggle("open"); $("menuToggle").setAttribute("aria-expanded", String(open)); });
-  $("sidebarCollapse").addEventListener("click", () => { const collapsed = document.body.classList.toggle("sidebar-collapsed"); $("sidebarCollapse").setAttribute("aria-expanded", String(!collapsed)); $("sidebarCollapse").setAttribute("aria-label", collapsed ? "باز کردن نوار کناری" : "جمع کردن نوار کناری"); });
+  $("menuToggle").addEventListener("click", () => {
+    const open = $("sidebar").classList.toggle("open");
+    $("menuToggle").setAttribute("aria-expanded", String(open));
+  });
+
+  $("sidebarCollapse").addEventListener("click", () => {
+    const collapsed = document.body.classList.toggle("sidebar-collapsed");
+    $("sidebarCollapse").setAttribute("aria-expanded", String(!collapsed));
+    $("sidebarCollapse").setAttribute(
+      "aria-label",
+      collapsed ? "باز کردن نوار کناری" : "جمع کردن نوار کناری"
+    );
+  });
+
   document.addEventListener("click", (event) => {
-    if (window.innerWidth <= 850 && $("sidebar").classList.contains("open") &&
-        !$("sidebar").contains(event.target) && !$("menuToggle").contains(event.target)) $("sidebar").classList.remove("open");
+    const clickedOutside =
+      !$("sidebar").contains(event.target) &&
+      !$("menuToggle").contains(event.target);
+
+    if (
+      window.innerWidth <= 850 &&
+      $("sidebar").classList.contains("open") &&
+      clickedOutside
+    ) {
+      $("sidebar").classList.remove("open");
+      $("menuToggle").setAttribute("aria-expanded", "false");
+    }
   });
   const storedTheme = localStorage.getItem("mathora-theme");
   if (storedTheme === "light") document.documentElement.dataset.theme = "light";
@@ -150,25 +172,48 @@
     return result;
   }
 
-  // Quick calculator
-  $("quickCalculate").addEventListener("click", () => {
-    try {
-      const fn = compileExpression($("quickInput").value.replace(/,/g, "."));
-      const value = fn(0);
-      if (!Number.isFinite(value)) throw new Error("نتیجه عدد حقیقی متناهی نیست.");
-      $("quickResult").textContent = "= " + fmt(value, 8);
-    } catch (error) { $("quickResult").textContent = error.message; }
-  });
-  $("quickInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("quickCalculate").click(); });
+  // Scientific functions use degrees in the calculator and quick calculator.
+  const scientificFunctions = {
+    ...functions,
+    sin: (value) => Math.sin(value * Math.PI / 180),
+    cos: (value) => Math.cos(value * Math.PI / 180),
+    tan: (value) => Math.tan(value * Math.PI / 180),
+    asin: (value) => Math.asin(value) * 180 / Math.PI,
+    acos: (value) => Math.acos(value) * 180 / Math.PI,
+    atan: (value) => Math.atan(value) * 180 / Math.PI
+  };
 
+  // Quick calculator
+  function calculateQuick() {
+    try {
+      const expression = $("quickInput").value.replace(/,/g, ".").trim();
+      const value = compileExpression(expression, scientificFunctions)(0);
+
+      if (!Number.isFinite(value)) {
+        throw new Error("نتیجه عدد حقیقی متناهی نیست.");
+      }
+
+      $("quickResult").textContent = "= " + fmt(value, 8);
+    } catch (error) {
+      $("quickResult").textContent = error.message;
+    }
+  }
+
+  $("quickCalculate").addEventListener("click", calculateQuick);
+  $("quickInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") calculateQuick();
+  });
 
   // Scientific calculator and number theory utilities
   function calculateScientific() {
     try {
       const expression = $("scientificInput").value.trim();
-      const scientificFunctions = { ...functions, sin: (x) => Math.sin(x * Math.PI / 180), cos: (x) => Math.cos(x * Math.PI / 180), tan: (x) => Math.tan(x * Math.PI / 180), asin: (x) => Math.asin(x) * 180 / Math.PI, acos: (x) => Math.acos(x) * 180 / Math.PI, atan: (x) => Math.atan(x) * 180 / Math.PI };
       const value = compileExpression(expression, scientificFunctions)(0);
-      if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
+
+      if (!Number.isFinite(value)) {
+        throw new Error("نتیجه حقیقی و متناهی نیست.");
+      }
+
       $("scientificResult").textContent = "= " + fmt(value, 10);
       $("scientificResult").classList.remove("result-error");
     } catch (error) {
@@ -182,8 +227,12 @@
   $("calculatorKeys").addEventListener("click", (event) => {
     const button = event.target.closest("button"); if (!button) return;
     const input = $("scientificInput"), start = input.selectionStart, end = input.selectionEnd;
-    if (button.dataset.action === "backspace") input.setRangeText("", Math.max(0,start-1), end, "end");
-    else if (button.dataset.key) input.setRangeText(button.dataset.key, start, end, "end");
+    if (button.dataset.action === "backspace") {
+      const from = start === end ? Math.max(0, start - 1) : start;
+      input.setRangeText("", from, end, "end");
+    } else if (button.dataset.key) {
+      input.setRangeText(button.dataset.key, start, end, "end");
+    }
     input.focus();
   });
   function gcd(a,b) { while (b) [a,b] = [b,a%b]; return a; }
@@ -195,7 +244,11 @@
       showResult("lcmResult", "ورودی معتبر نیست.", "result-error"); return;
     }
     const common = values.reduce((a,b) => gcd(a,b));
-    const multiple = values.reduce((a,b) => { const next = a / gcd(a,b) * b; return next <= Number.MAX_SAFE_INTEGER ? next : Infinity; }, 1);
+    const multiple = values.reduce((a, b) => {
+      if (!Number.isFinite(a)) return Infinity;
+      const next = (a / gcd(a, b)) * b;
+      return Number.isSafeInteger(next) ? next : Infinity;
+    }, 1);
     showResult("gcdResult", "<div class='result-main'>ب.م.م = " + fa(common) + "</div><div class='result-sub'>بزرگ‌ترین عددی که همه ورودی‌ها بر آن بخش‌پذیرند.</div>", "result-success");
     showResult("lcmResult", "<div class='result-main'>ک.م.م = " + (Number.isFinite(multiple) ? fa(multiple) : "بیش از محدوده امن محاسبه") + "</div><div class='result-sub'>کوچک‌ترین مضرب مثبت مشترک همه ورودی‌ها.</div>", Number.isFinite(multiple) ? "result-success" : "result-warning");
   });
