@@ -53,6 +53,7 @@
       "aria-label",
       collapsed ? "باز کردن نوار کناری" : "جمع کردن نوار کناری"
     );
+    $("sidebarCollapse").textContent = collapsed ? "⇥" : "⇤";
   });
 
   document.addEventListener("click", (event) => {
