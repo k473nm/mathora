@@ -1,9 +1,9 @@
-const CACHE_NAME = "mathora-shell-v8";
+const CACHE_NAME = "mathora-shell-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./assets/css/style.css?v=5",
-  "./assets/js/app.js?v=4",
+  "./assets/css/style.css?v=6",
+  "./assets/js/app.js?v=5",
   "./manifest.webmanifest",
   "./assets/icon.svg"
 ];
