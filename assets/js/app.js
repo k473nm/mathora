@@ -284,7 +284,7 @@
         input.setRangeText("(-1)*(" + selected + ")", start, end, "end");
       } else {
         const beforeCursor = input.value.slice(0, start);
-        const match = beforeCursor.match(/(?:^|[+*/^(,\\-])(-?(?:\\d+\\.?\\d*|\\.\\d+))$/);
+        const match = beforeCursor.match(/(?:^|[+*/^(,\-])(-?(?:\d+\.?\d*|\.\d+))$/);
         if (match) {
           const token = match[1];
           const tokenStart = start - token.length;
