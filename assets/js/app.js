@@ -735,7 +735,7 @@
       URL.revokeObjectURL(url);
       canvas.toBlob((png) => {
         if (!png) return toast("ذخیره تصویر ممکن نشد.");
-        const a = document.createElement("a"); a.href = URL.createObjectURL(png); a.download = "mathora-mosaic.png"; a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(png); a.download = "parametr-mosaic.png"; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       }, "image/png");
     };
@@ -851,7 +851,7 @@
           });
         });
       } catch (error) {
-        console.info("Mathora offline support could not start.", error);
+        console.info("Parametr offline support could not start.", error);
       }
     });
     window.addEventListener("focus", () => {
