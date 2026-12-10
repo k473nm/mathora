@@ -1858,12 +1858,6 @@ body,button,input,select {
   place-items:center;
   font-size:17px
 }
-body.sidebar-collapsed .sidebar {
-  transform:translateX(105%)
-}
-body.sidebar-collapsed .main-area {
-  margin-left:0
-}
 .scientific-calculator {
   max-width:820px;
   margin-inline:auto
@@ -1916,13 +1910,46 @@ body.sidebar-collapsed .main-area {
   gap:8px
 }
 .calculator-keypad button {
-  min-height:48px;
+  min-height:56px;
   border:1px solid var(--line);
-  border-radius:10px;
+  border-radius:11px;
   background:var(--surface-2);
   color:var(--text);
-  font-weight:700;
-  transition:background .18s,border-color .18s
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  transition:background .18s,border-color .18s,transform .15s,box-shadow .15s
+}
+.calculator-keypad button:active {
+  transform:translateY(1px) scale(.98)
+}
+.calculator-keypad button[data-key="0"],
+.calculator-keypad button[data-key="1"],
+.calculator-keypad button[data-key="2"],
+.calculator-keypad button[data-key="3"],
+.calculator-keypad button[data-key="4"],
+.calculator-keypad button[data-key="5"],
+.calculator-keypad button[data-key="6"],
+.calculator-keypad button[data-key="7"],
+.calculator-keypad button[data-key="8"],
+.calculator-keypad button[data-key="9"] {
+  background:var(--surface);
+  font-size:19px;
+  color:var(--cyan)
+}
+.calculator-keypad button[data-key="+"],
+.calculator-keypad button[data-key="-"],
+.calculator-keypad button[data-key="*"],
+.calculator-keypad button[data-key="/"],
+.calculator-keypad button[data-key="^"],
+.calculator-keypad button[data-key="^2"] {
+  color:var(--orange);
+  background:rgba(255,184,107,.08)
+}
+.calculator-keypad button[data-action="backspace"],
+.calculator-keypad button[data-action="sign"] {
+  color:var(--pink);
+  background:rgba(255,143,193,.08)
 }
 .calculator-keypad button:hover {
   border-color:var(--cyan);
@@ -1957,7 +1984,7 @@ body.sidebar-collapsed .main-area {
   }
 
   body.sidebar-collapsed .sidebar {
-    transform:translateX(105%)
+    transform:translateX(-105%)
   }
 
   body.sidebar-collapsed .main-area {
@@ -1987,8 +2014,20 @@ body.sidebar-collapsed .main-area {
   }
 
   .calculator-keypad button {
-    min-height:43px;
-    font-size:12px
+    min-height:48px;
+    font-size:14px
+  }
+  .calculator-keypad button[data-key="0"],
+  .calculator-keypad button[data-key="1"],
+  .calculator-keypad button[data-key="2"],
+  .calculator-keypad button[data-key="3"],
+  .calculator-keypad button[data-key="4"],
+  .calculator-keypad button[data-key="5"],
+  .calculator-keypad button[data-key="6"],
+  .calculator-keypad button[data-key="7"],
+  .calculator-keypad button[data-key="8"],
+  .calculator-keypad button[data-key="9"] {
+    font-size:17px
   }
 
   .calculator-display input {
@@ -2025,9 +2064,22 @@ body.sidebar-collapsed .main-area {
   color:var(--text);
   font-size:11px
 }
-.tiling-presets button:hover {
+.tiling-presets button:hover,
+.tiling-presets button.active {
   border-color:var(--cyan);
-  color:var(--cyan)
+  color:var(--cyan);
+  background:rgba(77,228,244,.1);
+  box-shadow:0 0 0 1px rgba(77,228,244,.12),0 0 18px rgba(77,228,244,.08)
+}
+.mosaic-stage {
+  min-height:420px;
+  background-color:#0b1425
+}
+.mosaic-stage svg {
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  max-height:620px
 }
 /* Refined light theme and navigation states */
 :root[data-theme="light"] .topbar {
