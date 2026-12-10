@@ -669,6 +669,10 @@
     return pts;
   }
   function generateTiling() {
+    document.querySelectorAll("[data-tiling-preset]").forEach((button) => {
+      button.classList.remove("active");
+      button.setAttribute("aria-pressed", "false");
+    });
     if (document.querySelectorAll(".tile-row").length < 2) return toast("شکل اصلی و حداقل یک شکل مکمل لازم است.");
     if (!validateTiles(true)) return;
     const tiles = collectTiles();
