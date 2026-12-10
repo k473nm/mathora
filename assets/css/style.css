@@ -50,3 +50,134 @@ body.sidebar-collapsed .main-area{margin-left:0}
 .tiling-presets>div{display:flex;flex-wrap:wrap;gap:7px}
 .tiling-presets button{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--surface);color:var(--text);font-size:11px}
 .tiling-presets button:hover{border-color:var(--cyan);color:var(--cyan)}
+
+
+/* Refined light theme and navigation states */
+:root[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: rgba(50, 77, 120, 0.18);
+  box-shadow: 0 5px 22px rgba(35, 58, 98, 0.07);
+}
+
+:root[data-theme="light"] .breadcrumb,
+:root[data-theme="light"] .top-date {
+  color: #64748b;
+}
+
+:root[data-theme="light"] .icon-button {
+  background: #ffffff;
+  color: #34445f;
+  border-color: rgba(50, 77, 120, 0.2);
+}
+
+:root[data-theme="light"] .icon-button:hover {
+  background: #f0f8ff;
+  color: #087f9b;
+  border-color: rgba(8, 127, 155, 0.35);
+}
+
+:root[data-theme="light"] .nav-link {
+  color: #586982;
+}
+
+:root[data-theme="light"] .nav-link:hover {
+  background: #eaf1fa;
+  color: #17243a;
+}
+
+:root[data-theme="light"] .nav-link.active {
+  background: linear-gradient(90deg, rgba(8, 154, 180, 0.12), rgba(75, 110, 220, 0.08));
+  border-color: rgba(8, 154, 180, 0.22);
+  color: #17243a;
+}
+
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .tool-card {
+  box-shadow: 0 8px 26px rgba(35, 58, 98, 0.055);
+}
+
+:root[data-theme="light"] .quick-result,
+:root[data-theme="light"] .result-box,
+:root[data-theme="light"] input,
+:root[data-theme="light"] select {
+  border-color: rgba(50, 77, 120, 0.17);
+}
+
+.desktop-sidebar-toggle {
+  flex: 0 0 auto;
+}
+
+body.sidebar-collapsed .desktop-sidebar-toggle {
+  transform: rotate(180deg);
+}
+
+body.sidebar-collapsed .desktop-sidebar-toggle:hover {
+  transform: rotate(180deg) translateY(-1px);
+}
+
+.tiling-presets {
+  gap: 7px;
+  margin: 10px 0 12px;
+  padding: 14px;
+}
+
+.tiling-presets strong {
+  font-size: 12px;
+}
+
+.tiling-presets > span {
+  line-height: 1.8;
+}
+
+.tiling-presets > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tiling-presets button {
+  min-height: 42px;
+  font-weight: 700;
+}
+
+.tiling-advanced {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.tiling-advanced summary {
+  cursor: pointer;
+  padding: 13px 15px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  list-style-position: inside;
+}
+
+.tiling-advanced[open] summary {
+  border-bottom: 1px solid var(--line);
+  color: var(--cyan);
+}
+
+.tiling-advanced .tile-rows,
+.tiling-advanced .add-tile-button {
+  margin: 12px;
+  width: calc(100% - 24px);
+}
+
+.tiling-advanced .tile-rows {
+  margin-bottom: 0;
+}
+
+.tiling-advanced .add-tile-button {
+  margin-top: 10px;
+  margin-bottom: 13px;
+}
+
+@media (max-width: 520px) {
+  .tiling-presets > div {
+    grid-template-columns: 1fr;
+  }
+}
