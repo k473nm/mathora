@@ -64,13 +64,13 @@
 
   // Safe arithmetic parser: no eval and no Function constructor.
   const functions = {
-    sin: (x) => Math.sin(x * Math.PI / 180), cos: (x) => Math.cos(x * Math.PI / 180), tan: (x) => Math.tan(x * Math.PI / 180),
+    sin: Math.sin, cos: Math.cos, tan: Math.tan,
     sqrt: Math.sqrt, abs: Math.abs, log: Math.log10,
     ln: Math.log, exp: Math.exp, asin: Math.asin,
-    acos: Math.acos, atan: (x) => Math.atan(x) * 180 / Math.PI, floor: Math.floor,
+    acos: Math.acos, atan: Math.atan, floor: Math.floor,
     ceil: Math.ceil, round: Math.round
   };
-  function compileExpression(source) {
+  function compileExpression(source, functionSet = functions) {
     let text = String(source || "").toLowerCase().replace(/×/g, "*").replace(/÷/g, "/")
       .replace(/[−–]/g, "-").replace(/π/g, "pi").replace(/\s+/g, "");
     if (!text) throw new Error("عبارت خالی است.");
@@ -85,10 +85,10 @@
     }
     const expanded = [];
     const isAtomEnd = (t) => t === ")" || /^(\d|x$|pi$|e$)/.test(t);
-    const isAtomStart = (t) => t === "(" || /^(\d|x$|pi$|e$)/.test(t) || Object.prototype.hasOwnProperty.call(functions, t);
+    const isAtomStart = (t) => t === "(" || /^(\d|x$|pi$|e$)/.test(t) || Object.prototype.hasOwnProperty.call(functionSet, t);
     for (let j = 0; j < tokens.length; j++) {
       const previous = tokens[j - 1], current = tokens[j];
-      if (j > 0 && isAtomEnd(previous) && isAtomStart(current) && !(Object.prototype.hasOwnProperty.call(functions, previous) && current === "(")) expanded.push("*");
+      if (j > 0 && isAtomEnd(previous) && isAtomStart(current) && !(Object.prototype.hasOwnProperty.call(functionSet, previous) && current === "(")) expanded.push("*");
       expanded.push(current);
     }
     let p = 0;
@@ -106,11 +106,11 @@
       if (token === "x") return (x) => x;
       if (token === "pi") return () => Math.PI;
       if (token === "e") return () => Math.E;
-      if (Object.prototype.hasOwnProperty.call(functions, token)) {
+      if (Object.prototype.hasOwnProperty.call(functionSet, token)) {
         if (take() !== "(") throw new Error("پس از نام تابع باید پرانتز باز بیاید.");
         const arg = expression();
         if (take() !== ")") throw new Error("پرانتز تابع بسته نشده است.");
-        return (x) => functions[token](arg(x));
+        return (x) => functionSet[token](arg(x));
       }
       throw new Error("عبارت یا تابع ناشناخته است: " + token);
     }
@@ -165,7 +165,7 @@
   function calculateScientific() {
     try {
       const expression = $("scientificInput").value.trim();
-      const value = compileExpression(expression)(0);
+      const scientificFunctions = { ...functions, sin: (x) => Math.sin(x * Math.PI / 180), cos: (x) => Math.cos(x * Math.PI / 180), tan: (x) => Math.tan(x * Math.PI / 180), asin: (x) => Math.asin(x) * 180 / Math.PI, acos: (x) => Math.acos(x) * 180 / Math.PI, atan: (x) => Math.atan(x) * 180 / Math.PI };\n      const value = compileExpression(expression, scientificFunctions)(0);
       if (!Number.isFinite(value)) throw new Error("نتیجه حقیقی و متناهی نیست.");
       $("scientificResult").textContent = "= " + fmt(value, 10);
       $("scientificResult").classList.remove("result-error");
