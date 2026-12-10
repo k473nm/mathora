@@ -204,6 +204,16 @@
     if (event.key === "Enter") calculateQuick();
   });
 
+  document.querySelectorAll("[data-quick-insert]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = $("quickInput");
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      input.setRangeText(button.dataset.quickInsert, start, end, "end");
+      input.focus();
+    });
+  });
+
   // Scientific calculator and number theory utilities
   function calculateScientific() {
     try {
