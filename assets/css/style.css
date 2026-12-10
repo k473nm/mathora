@@ -45,3 +45,8 @@ body.sidebar-collapsed .main-area{margin-left:0}
 @media(min-width:851px){.desktop-sidebar-toggle{display:grid}.main-area{margin-left:260px}body.sidebar-collapsed .sidebar{transform:translateX(105%)}body.sidebar-collapsed .main-area{margin-left:0}}
 @media(max-width:850px){.desktop-sidebar-toggle{display:none}.main-area{margin-left:0}.prime-range-controls{flex-wrap:wrap}.prime-range-controls .field-grow{flex:1}}
 @media(max-width:520px){.calculator-keypad{gap:5px}.calculator-keypad button{min-height:43px;font-size:12px}.calculator-display input{font-size:16px}.calculator-actions{flex-direction:column}.gcd-results{grid-template-columns:1fr}}
+
+.tiling-presets{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.tiling-presets>div{display:flex;flex-wrap:wrap;gap:7px}
+.tiling-presets button{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--surface);color:var(--text);font-size:11px}
+.tiling-presets button:hover{border-color:var(--cyan);color:var(--cyan)}
