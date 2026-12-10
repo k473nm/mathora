@@ -2145,14 +2145,6 @@ body,button,input,select {
 
   flex: 0 0 auto;
 }
-body.sidebar-collapsed .desktop-sidebar-toggle {
-
-  transform: rotate(180deg);
-}
-body.sidebar-collapsed .desktop-sidebar-toggle:hover {
-
-  transform: rotate(180deg) translateY(-1px);
-}
 .tiling-presets {
 
   gap: 7px;
