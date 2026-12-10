@@ -744,11 +744,11 @@
     const presets = {
       square: {
         title: "شبکه منظم مربع‌ها", width: 120, height: 120,
-        pattern: "<rect x='3' y='3' width='114' height='114' rx='5' fill='#142b48' stroke='#55e5f2' stroke-width='3'/><path d='M60 3V117 M3 60H117' stroke='#9c8cff' stroke-width='2' opacity='.9'/>"
+        pattern: "<rect width='120' height='120' fill='#142b48' stroke='#55e5f2' stroke-width='3'/><path d='M60 0V120 M0 60H120' stroke='#9c8cff' stroke-width='2' opacity='.9'/>"
       },
       triangle: {
         title: "کاشی‌کاری مثلثی", width: 120, height: 103.923,
-        pattern: "<path d='M0 103.923L60 0L120 103.923Z' fill='#173b55' stroke='#55e5f2' stroke-width='2.5'/><path d='M0 0H120L60 103.923Z' fill='#30264f' stroke='#b59aff' stroke-width='2.5'/>"
+        pattern: "<rect width='120' height='103.923' fill='#173b55'/><path d='M0 0H120M0 51.961H120M0 103.923H120M0 0L60 103.923L120 0M-60 0L0 103.923L60 0L120 103.923L180 0' fill='none' stroke='#55e5f2' stroke-width='2.5'/>"
       },
       hexagon: {
         title: "شبکه لانه‌زنبوری شش‌ضلعی", width: 155.885, height: 135,
