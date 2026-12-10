@@ -6,7 +6,9 @@ Mathora is a Persian, right-to-left mathematics workspace with a responsive inte
 
 ## Current tools
 
-- **Prime number laboratory:** primality test, prime factorization and Sieve of Eratosthenes over a selectable lower and upper bound (up to 20,000).\n- **Scientific calculator:** powers, roots, logarithms and trigonometric functions with degree-based scientific input.\n- **GCD and LCM:** calculates the greatest common divisor and least common multiple of multiple positive integers.
+- **Prime number laboratory:** primality test, prime factorization and Sieve of Eratosthenes over a selectable lower and upper bound (up to 20,000).
+- **Scientific calculator:** powers, roots, logarithms and trigonometric functions with degree-based scientific input.
+- **GCD and LCM:** calculates the greatest common divisor and least common multiple of multiple positive integers.
 - **Function plotter:** plots expressions in x, including trigonometric functions, roots, logarithms and powers.
 - **Vector workshop:** visualizes two vectors and their resultant, components, magnitude and direction.
 - **Equation solver:** linear equations and quadratic equations, including discriminant and complex-root reporting.
