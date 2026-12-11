@@ -2259,3 +2259,15 @@ body,button,input,select {
   display: inline-block;
   margin-top: 12px;
 }
+
+
+/* Instant theme changes: avoid animating the entire interface palette. */
+.theme-instant,
+.theme-instant *,
+.theme-instant *::before,
+.theme-instant *::after {
+  transition: none !important;
+}
+body {
+  transition: none !important;
+}
