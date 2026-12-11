@@ -72,16 +72,49 @@
   });
   const storedTheme = localStorage.getItem("mathora-theme");
   if (storedTheme === "light") document.documentElement.dataset.theme = "light";
-  function syncThemeGlyph() { $("themeGlyph").textContent = document.documentElement.dataset.theme === "light" ? "☀" : "☾"; }
+
+  function syncThemeGlyph() {
+    $("themeGlyph").textContent =
+      document.documentElement.dataset.theme === "light" ? "☀" : "☾";
+  }
+
+  function redrawActiveVisualization() {
+    const activeView = document.querySelector(".view.active")?.id;
+
+    if (activeView === "view-graph" && window.lastGraphFunction) {
+      drawFunction();
+    } else if (activeView === "view-vectors") {
+      drawVectors();
+    } else if (activeView === "view-line" && window.lastLineData) {
+      drawLine();
+    }
+  }
+
+  function applyTheme(nextTheme) {
+    const root = document.documentElement;
+
+    root.classList.add("theme-instant");
+    root.dataset.theme = nextTheme;
+    syncThemeGlyph();
+
+    try {
+      localStorage.setItem("mathora-theme", nextTheme);
+    } catch (error) {}
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => root.classList.remove("theme-instant"));
+    });
+
+    // Redraw only the visible canvas, after the new colors have painted.
+    window.requestAnimationFrame(() => {
+      window.setTimeout(redrawActiveVisualization, 0);
+    });
+  }
+
   syncThemeGlyph();
   $("themeToggle").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("mathora-theme", next);
-    syncThemeGlyph();
-    if (window.lastGraphFunction) drawFunction();
-    drawVectors();
-    if (window.lastLineData) drawLine();
+    applyTheme(next);
   });
   const now = new Date();
   $("todayLabel").textContent = new Intl.DateTimeFormat("fa-IR", { weekday: "long", month: "long", day: "numeric" }).format(now);
