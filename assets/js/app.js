@@ -861,6 +861,9 @@
   });
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let swRegistration = null;
+    const checkUpdateButton = $("checkUpdate");
+    const isInstalledApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isInstalledApp) document.documentElement.classList.add("pwa-installed");
     let hadController = Boolean(navigator.serviceWorker.controller);
     let isRefreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -872,10 +875,32 @@
     function showUpdateNotice() {
       if (navigator.serviceWorker.controller) $("updateBanner").classList.remove("hidden");
     }
+    async function checkForUpdates() {
+      if (!swRegistration || !checkUpdateButton) return;
+      checkUpdateButton.disabled = true;
+      checkUpdateButton.textContent = "در حال بررسی…";
+      try {
+        await swRegistration.update();
+        if (swRegistration.waiting) {
+          showUpdateNotice();
+          checkUpdateButton.textContent = "نسخه جدید آماده است";
+        } else {
+          checkUpdateButton.textContent = "برنامه به‌روز است ✓";
+          setTimeout(() => { checkUpdateButton.textContent = "↻ بررسی به‌روزرسانی"; }, 2400);
+        }
+      } catch (error) {
+        checkUpdateButton.textContent = "بررسی انجام نشد";
+        setTimeout(() => { checkUpdateButton.textContent = "↻ بررسی به‌روزرسانی"; }, 2400);
+      } finally {
+        checkUpdateButton.disabled = false;
+      }
+    }
+    checkUpdateButton?.addEventListener("click", checkForUpdates);
     window.addEventListener("load", async () => {
       try {
         swRegistration = await navigator.serviceWorker.register("./sw.js");
         if (swRegistration.waiting && navigator.serviceWorker.controller) showUpdateNotice();
+        if (isInstalledApp) checkForUpdates();
         swRegistration.addEventListener("updatefound", () => {
           const installing = swRegistration.installing;
           if (!installing) return;
