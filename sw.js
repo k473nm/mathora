@@ -1,4 +1,4 @@
-const CACHE_NAME = "parametr-shell-v18";
+const CACHE_NAME = "parametr-shell-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,26 +7,75 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./assets/icon.svg?v=2"
 ];
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("parametr-shell-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith("parametr-shell-") && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(request).then((cached) => {
-    const network = fetch(request).then((response) => {
+  const url = new URL(request.url);
+
+  if (
+    request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    !url.pathname.startsWith(new URL("./", self.registration.scope).pathname)
+  ) {
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    // Always check the network first for page navigations so an installed
+    // app cannot keep displaying an old HTML document after deployment.
+    if (request.mode === "navigate") {
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response && response.ok) {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await cache.match(request)) ||
+          (await cache.match("./index.html")) ||
+          Response.error();
+      }
+    }
+
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
       if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        await cache.put(request, response.clone());
       }
       return response;
-    }).catch(() => cached || (request.mode === "navigate" ? caches.match("./index.html") : Response.error()));
-    return cached || network;
-  }));
+    } catch (error) {
+      return Response.error();
+    }
+  })());
 });
+
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
