@@ -1,18 +1,18 @@
 {
-  "id": "./",
+  "id": "https://k473nm.github.io/parametr/",
   "name": "Parametr | جهان تعاملی ریاضیات",
   "short_name": "Parametr",
   "description": "جعبه‌ابزار تعاملی ریاضیات برای محاسبه، کشف و یادگیری.",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "https://k473nm.github.io/parametr/?source=pwa",
+  "scope": "https://k473nm.github.io/parametr/",
   "display": "standalone",
   "background_color": "#080d19",
   "theme_color": "#0b1020",
   "icons": [
     {
-      "src": "assets/icon.svg?v=2",
+      "src": "https://k473nm.github.io/parametr/assets/icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
